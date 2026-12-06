@@ -2,6 +2,7 @@ import { AnimatePresence, motion } from "motion/react"
 import type { SceneProps } from "../App"
 import { D } from "../timeline"
 import { ease, FadeUp, useStep } from "../ui"
+import { VERTICAL } from "../format"
 
 const REGIONS = [
     { name: "Auckland", by: "Auckland Transport", color: "var(--pink)" },
@@ -14,6 +15,10 @@ const REGIONS = [
 // One region per beat: each starts sliding a little early so it lands on the beat.
 const STEP = 0.5
 
+// Type and positions for each shape; the names sit in the middle of the frame.
+const SIZE = VERTICAL ? 170 : 300
+const TOP = VERTICAL ? { eyebrow: 720, by: 1080, pips: 1190, tagline: 1250 } : { eyebrow: 260, by: 700, pips: 820, tagline: 880 }
+
 export function Regions({ local }: SceneProps) {
     const step = useStep(
         local,
@@ -24,11 +29,11 @@ export function Regions({ local }: SceneProps) {
 
     return (
         <div className="layer" style={{ display: "grid", placeItems: "center" }}>
-            <FadeUp delay={D} className="eyebrow" style={{ position: "absolute", top: 260 }}>
+            <FadeUp delay={D} className="eyebrow" style={{ position: "absolute", top: TOP.eyebrow }}>
                 Wherever you ride
             </FadeUp>
 
-            <div style={{ position: "relative", height: 300, width: 1800, overflow: "hidden" }}>
+            <div style={{ position: "relative", height: SIZE, width: VERTICAL ? 1000 : 1800, overflow: "hidden" }}>
                 <AnimatePresence initial={false}>
                     {step >= 0 && (
                         <motion.div
@@ -38,15 +43,15 @@ export function Regions({ local }: SceneProps) {
                                 inset: 0,
                                 display: "grid",
                                 placeItems: "center",
-                                fontSize: 300,
+                                fontSize: SIZE,
                                 fontWeight: 400,
                                 letterSpacing: "0.02em",
                                 lineHeight: 1,
                                 color: current.color,
                             }}
-                            initial={{ y: 300 }}
+                            initial={{ y: SIZE }}
                             animate={{ y: 0 }}
-                            exit={{ y: -300 }}
+                            exit={{ y: -SIZE }}
                             transition={{ duration: 0.38, ease: [0.7, 0, 0.2, 1] }}
                         >
                             {current.name}
@@ -55,7 +60,7 @@ export function Regions({ local }: SceneProps) {
                 </AnimatePresence>
             </div>
 
-            <div style={{ position: "absolute", top: 700, height: 50, width: 1000, overflow: "hidden", textAlign: "center" }}>
+            <div style={{ position: "absolute", top: TOP.by, height: 50, width: 1000, overflow: "hidden", textAlign: "center" }}>
                 <AnimatePresence initial={false}>
                     {step >= 0 && (
                         <motion.div
@@ -74,7 +79,7 @@ export function Regions({ local }: SceneProps) {
             </div>
 
             {/* Progress pips, one per region */}
-            <div style={{ position: "absolute", top: 820, display: "flex", gap: 14 }}>
+            <div style={{ position: "absolute", top: TOP.pips, display: "flex", gap: 14 }}>
                 {REGIONS.map((r, i) => (
                     <motion.div
                         key={r.name}
@@ -93,7 +98,7 @@ export function Regions({ local }: SceneProps) {
                 {settled && (
                     <motion.div
                         className="sub"
-                        style={{ position: "absolute", top: 880, fontSize: 40 }}
+                        style={{ position: "absolute", top: TOP.tagline, fontSize: 40 }}
                         initial={{ opacity: 0, y: 10 }}
                         animate={{ opacity: 1, y: 0 }}
                         transition={{ duration: 0.5, ease, delay: 0.3 }}

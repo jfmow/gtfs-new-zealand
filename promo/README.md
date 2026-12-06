@@ -9,6 +9,8 @@ npm run dev      # plays the promo in a browser, looping; click "Play with sound
 npm run audio    # regenerates public/soundtrack.wav only
 npm run render   # writes out/transit-promo.mp4 with sound (needs Playwright + ffmpeg)
 npm run audit    # lists anything cut off: clipped text, text off the frame or over a phone
+npm run render:vertical  # the 9:16 cut for socials: out/transit-promo-vertical.mp4
+npm run audit:vertical   # the same check on the 9:16 cut
 ```
 
 The audit steps through the video 15 times a second and measures each piece of
@@ -28,6 +30,10 @@ writes stills instead, which is quicker for checking a change.
 
 - `src/timeline.ts`: scene order and lengths. Change a duration here and every later
   scene moves with it. Keep each a whole number of 2-second bars so cuts stay on the beat.
+- `src/format.ts`: the two shapes. `?format=vertical` (in the preview too) switches the
+  stage to 1080×1920; scenes read `VERTICAL` and stack the copy above a larger phone,
+  keeping the copy in the top of the frame that social apps leave clear. Timing is
+  shared, so both cuts use the same soundtrack.
 - `src/App.tsx`: the stage, the scene switcher and the train-coloured wipe between scenes.
 - `src/scenes/`: one file per scene (intro, hook, departures, live map, planner,
   Lock Screen, regions, outro).

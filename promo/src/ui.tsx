@@ -1,5 +1,6 @@
 import { useState, type CSSProperties, type ReactNode } from "react"
 import { motion, useMotionValueEvent, useTransform, type MotionValue } from "motion/react"
+import { V_PHONE, V_TEXT, VERTICAL } from "./format"
 
 export const ease = [0.22, 1, 0.36, 1] as const
 export const spring = { type: "spring", stiffness: 260, damping: 24 } as const
@@ -260,3 +261,20 @@ export function WalkIcon({ size = 22, color = "#fff" }: { size?: number; color?:
         </svg>
     )
 }
+
+/**
+ * Positions a scene's phone: at `at` in 16:9, centred under the copy (and a
+ * little larger) in 9:16. Entrance animations go on a motion.div inside.
+ */
+export function PhoneSpot({ at, children }: { at: { left: number; top: number }; children: ReactNode }) {
+    const v = VERTICAL ? V_PHONE : { ...at, scale: 1 }
+    return <div style={{ position: "absolute", left: v.left, top: v.top, transform: `scale(${v.scale})` }}>{children}</div>
+}
+
+/** The copy block beside (16:9) or above (9:16) a phone. */
+export function copySpot(at: { left: number; top: number; width: number }): CSSProperties {
+    return { position: "absolute", ...(VERTICAL ? V_TEXT : at) }
+}
+
+/** How far below its spot a phone starts, so it begins out of frame in either shape. */
+export const RISE = VERTICAL ? 1300 : 900

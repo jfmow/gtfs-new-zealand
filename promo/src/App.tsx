@@ -8,6 +8,7 @@ import {
     type MotionValue,
 } from "motion/react"
 import { SCENES, STARTS, TOTAL } from "./timeline"
+import { H, VERTICAL, W } from "./format"
 import { Background } from "./ui"
 import { Intro } from "./scenes/Intro"
 import { Hook } from "./scenes/Hook"
@@ -37,11 +38,11 @@ function sceneAt(s: number) {
     return i
 }
 
-/** Scales the fixed 1920×1080 stage to fit the window. */
+/** Scales the fixed-size stage to fit the window. */
 function useFit() {
     const [scale, setScale] = useState(1)
     useEffect(() => {
-        const fit = () => setScale(Math.min(innerWidth / 1920, innerHeight / 1080))
+        const fit = () => setScale(Math.min(innerWidth / W, innerHeight / H))
         fit()
         addEventListener("resize", fit)
         return () => removeEventListener("resize", fit)
@@ -67,7 +68,7 @@ export function App({ loop }: { loop: boolean }) {
 
     return (
         <div className="viewport">
-            <div className="stage" style={{ transform: `scale(${scale})` }}>
+            <div className={VERTICAL ? "stage vertical" : "stage"} style={{ width: W, height: H, transform: `scale(${scale})` }}>
                 <Background seconds={seconds} />
                 <AnimatePresence>
                     <SceneHost key={`${scene.id}`} index={index} seconds={seconds}>
@@ -112,14 +113,15 @@ function Wipe() {
                 top: -200,
                 left: 0,
                 width: 3000,
-                height: 1480,
+                height: H + 400,
                 display: "flex",
                 skewX: -14,
                 zIndex: 50,
                 pointerEvents: "none",
             }}
-            initial={{ x: -3300 }}
-            animate={{ x: 2300 }}
+            // The band is skewed, so it travels far enough that its slanted edges clear the frame.
+            initial={{ x: VERTICAL ? -3600 : -3300 }}
+            animate={{ x: VERTICAL ? 1600 : 2300 }}
             exit={{ opacity: 0, transition: { duration: 0 } }}
             transition={{ duration: 0.9, ease: [0.76, 0, 0.24, 1] }}
         >

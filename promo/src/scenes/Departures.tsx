@@ -2,7 +2,7 @@ import { AnimatePresence, motion } from "motion/react"
 import { ArrowRight, ChevronRight, Rss, Search, Settings, Star } from "lucide-react"
 import type { SceneProps } from "../App"
 import { D } from "../timeline"
-import { ease, FadeUp, LiveDot, Phone, RevealLines, spring, StatusBar, useStep } from "../ui"
+import { copySpot, ease, FadeUp, LiveDot, Phone, PhoneSpot, RevealLines, RISE, spring, StatusBar, useStep } from "../ui"
 import { C, GlassButton, RouteBadge, T, TabBar, font, type RouteName } from "../app-ui"
 
 // The Home tab ("Boards"): greeting, the Go bar, then "Your stops" - one
@@ -46,7 +46,7 @@ export const BEATS = [D + 2.0, D + 3.0, D + 3.8]
 export function Departures({ local }: SceneProps) {
     return (
         <div className="layer">
-            <div style={{ position: "absolute", left: 170, top: 300, width: 900 }}>
+            <div style={copySpot({ left: 170, top: 300, width: 900 })}>
                 <FadeUp delay={D} className="eyebrow">
                     <LiveDot /> Live departures
                 </FadeUp>
@@ -61,9 +61,10 @@ export function Departures({ local }: SceneProps) {
                 </FadeUp>
             </div>
 
+            <PhoneSpot at={{ left: 1230, top: 100 }}>
             <motion.div
-                style={{ position: "absolute", left: 1230, top: 100, perspective: 1600 }}
-                initial={{ y: 900, rotate: 8 }}
+                style={{ perspective: 1600 }}
+                initial={{ y: RISE, rotate: 8 }}
                 animate={{ y: 0, rotate: 0 }}
                 transition={{ ...spring, stiffness: 90, damping: 18, delay: D + 0.15 }}
             >
@@ -74,6 +75,7 @@ export function Departures({ local }: SceneProps) {
                     </Phone>
                 </motion.div>
             </motion.div>
+            </PhoneSpot>
         </div>
     )
 }

@@ -2,7 +2,7 @@ import { motion } from "motion/react"
 import { MapPin, TrainFront } from "lucide-react"
 import type { SceneProps } from "../App"
 import { D } from "../timeline"
-import { ease, FadeUp, LiveDot, Phone, RevealLines, spring, StatusBar, useStep } from "../ui"
+import { copySpot, ease, FadeUp, LiveDot, Phone, PhoneSpot, RevealLines, RISE, spring, StatusBar, useStep } from "../ui"
 import { AppIcon, C, ROUTES, font, textOn } from "../app-ui"
 
 /** Stops to Kingsland as the train runs out from Waitematā, then "Next". */
@@ -13,7 +13,7 @@ export const NOTIFY_AT = D + 3.1
 export function LockScreen({ local }: SceneProps) {
     return (
         <div className="layer">
-            <div style={{ position: "absolute", left: 170, top: 320, width: 900 }}>
+            <div style={copySpot({ left: 170, top: 320, width: 900 })}>
                 <FadeUp delay={D} className="eyebrow">
                     <LiveDot /> Live Activities &amp; alerts
                 </FadeUp>
@@ -28,9 +28,9 @@ export function LockScreen({ local }: SceneProps) {
                 </FadeUp>
             </div>
 
+            <PhoneSpot at={{ left: 1230, top: 100 }}>
             <motion.div
-                style={{ position: "absolute", left: 1230, top: 100 }}
-                initial={{ y: 1000, rotate: -6 }}
+                initial={{ y: RISE + 100, rotate: -6 }}
                 animate={{ y: 0, rotate: 0 }}
                 transition={{ ...spring, stiffness: 90, damping: 18, delay: D + 0.1 }}
             >
@@ -39,6 +39,7 @@ export function LockScreen({ local }: SceneProps) {
                     <LockContent local={local} />
                 </Phone>
             </motion.div>
+            </PhoneSpot>
         </div>
     )
 }

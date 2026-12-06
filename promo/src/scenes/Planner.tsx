@@ -2,7 +2,7 @@ import { motion, useTransform } from "motion/react"
 import { AlarmClock, ArrowRight, ArrowUpDown, Bookmark, ChevronDown, Clock, Search, Settings, SlidersHorizontal } from "lucide-react"
 import type { SceneProps } from "../App"
 import { D } from "../timeline"
-import { ease, FadeUp, Phone, RevealLines, spring, StatusBar, useAfter } from "../ui"
+import { copySpot, ease, FadeUp, Phone, PhoneSpot, RevealLines, RISE, spring, StatusBar, useAfter } from "../ui"
 import { Badge, C, GlassButton, LegBar, T, TabBar, type Leg } from "../app-ui"
 
 type Plan = { total: string; leaveIn: string; leave: string; arrive: string; transfers: number; legs: Leg[] }
@@ -21,7 +21,7 @@ export const TAP_AT = D + 3.9
 export function Planner({ local }: SceneProps) {
     return (
         <div className="layer">
-            <div style={{ position: "absolute", left: 170, top: 330, width: 820 }}>
+            <div style={copySpot({ left: 170, top: 330, width: 820 })}>
                 <FadeUp delay={D} className="eyebrow">
                     Journey planner
                 </FadeUp>
@@ -36,9 +36,9 @@ export function Planner({ local }: SceneProps) {
                 </FadeUp>
             </div>
 
+            <PhoneSpot at={{ left: 1230, top: 100 }}>
             <motion.div
-                style={{ position: "absolute", left: 1230, top: 100 }}
-                initial={{ y: 900, rotate: -6 }}
+                initial={{ y: RISE, rotate: -6 }}
                 animate={{ y: 0, rotate: 0 }}
                 transition={{ ...spring, stiffness: 90, damping: 18, delay: D + 0.1 }}
             >
@@ -47,6 +47,7 @@ export function Planner({ local }: SceneProps) {
                     <PlannerScreen local={local} />
                 </Phone>
             </motion.div>
+            </PhoneSpot>
         </div>
     )
 }

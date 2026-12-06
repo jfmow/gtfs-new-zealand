@@ -61,6 +61,11 @@ body {
 
 .layer { position: absolute; inset: 0; }
 
+/* 9:16: smaller display type, copy wraps to the column */
+.vertical .eyebrow { font-size: 38px; }
+.vertical .headline { font-size: 150px; }
+.vertical .sub { font-size: 44px; width: auto !important; max-width: 920px; text-wrap: balance; }
+
 .eyebrow {
     font-size: 34px;
     font-weight: 400;

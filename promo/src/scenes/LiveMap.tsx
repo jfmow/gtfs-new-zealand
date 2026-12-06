@@ -2,7 +2,8 @@ import { motion } from "motion/react"
 import { ListFilter, LocateFixed, Rss, Settings } from "lucide-react"
 import type { SceneProps } from "../App"
 import { D } from "../timeline"
-import { ease, FadeUp, LiveDot, Phone, RevealLines, spring, StatusBar } from "../ui"
+import { copySpot, ease, FadeUp, LiveDot, Phone, PhoneSpot, RevealLines, spring, StatusBar } from "../ui"
+import { VERTICAL } from "../format"
 import { C, GlassButton, RouteBadge, StopMarker, T, TabBar, VehicleTag, font, type Mode, type RouteName } from "../app-ui"
 
 // The Map tab in Vehicles mode over a light Apple Maps-style base, with the
@@ -62,8 +63,8 @@ const VEHICLES: Vehicle[] = [
 export function LiveMap(_: SceneProps) {
     return (
         <div className="layer">
+            <PhoneSpot at={{ left: 140, top: 100 }}>
             <motion.div
-                style={{ position: "absolute", left: 140, top: 100 }}
                 initial={{ scale: 0.7, opacity: 0, rotate: -6 }}
                 animate={{ scale: 1, opacity: 1, rotate: 0 }}
                 transition={{ ...spring, stiffness: 120, damping: 18, delay: D }}
@@ -73,13 +74,15 @@ export function LiveMap(_: SceneProps) {
                     <StatusBar />
                 </Phone>
             </motion.div>
+            </PhoneSpot>
 
-            {/* The vehicle's next stop, as its board row */}
+            {/* The vehicle's next stop, as its board row. In 9:16 it pops out over the phone's edge. */}
             <motion.div
+                data-audit={VERTICAL ? "overlay" : undefined}
                 style={{
                     position: "absolute",
-                    left: 610,
-                    top: 330,
+                    left: VERTICAL ? 600 : 610,
+                    top: VERTICAL ? 1260 : 330,
                     width: 430,
                     zIndex: 10,
                     borderRadius: 16,
@@ -110,7 +113,7 @@ export function LiveMap(_: SceneProps) {
                 </div>
             </motion.div>
 
-            <div style={{ position: "absolute", left: 1110, top: 330, width: 740 }}>
+            <div style={copySpot({ left: 1110, top: 330, width: 740 })}>
                 <FadeUp delay={D + 0.2} className="eyebrow">
                     <LiveDot /> Live map
                 </FadeUp>

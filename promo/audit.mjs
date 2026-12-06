@@ -2,16 +2,17 @@
 // container, hanging off the frame, or overlapping a phone they aren't on.
 // Prints each problem once, with the time ranges it shows for.
 //
-//   npm run build && node audit.mjs [--step 0.0667]
+//   npm run build && node audit.mjs [--step 0.0667] [--format vertical]
 import { preview } from "vite"
 import { chromium } from "playwright"
 
 const argOf = (name, fallback) => (process.argv.includes(`--${name}`) ? Number(process.argv[process.argv.indexOf(`--${name}`) + 1]) : fallback)
 const step = argOf("step", 1 / 15)
+const vertical = process.argv.includes("vertical")
 const server = await preview({ preview: { port: 4181, strictPort: true }, logLevel: "warn" })
 const browser = await chromium.launch()
-const page = await browser.newPage({ viewport: { width: 1920, height: 1080 } })
-await page.goto("http://localhost:4181/?render")
+const page = await browser.newPage({ viewport: vertical ? { width: 1080, height: 1920 } : { width: 1920, height: 1080 } })
+await page.goto(`http://localhost:4181/?render${vertical ? "&format=vertical" : ""}`)
 await page.waitForFunction(() => "__frame" in window)
 await page.evaluate(() => window.__fontsReady)
 const duration = await page.evaluate(() => window.__PROMO_DURATION)

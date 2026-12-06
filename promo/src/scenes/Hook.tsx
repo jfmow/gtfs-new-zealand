@@ -3,6 +3,7 @@ import { AnimatePresence, animate, motion, useMotionValue, useTransform, type Mo
 import type { SceneProps } from "../App"
 import { D } from "../timeline"
 import { ease, useStep } from "../ui"
+import { VERTICAL } from "../format"
 
 const WORDS = ["Never", "miss", "your"]
 /** The last word spins through the modes before landing on "ride". */
@@ -16,6 +17,8 @@ const GAP = 14
 const CARS = CAR * 4 + GAP * 3
 /** The streaks trail this far behind the last car. */
 const STREAKS = 900
+/** The train runs along the line "again." is on. */
+const TRAIN_TOP = VERTICAL ? 1050 : 600
 const TRAIN_START = 2000 // fully off the right edge
 const TRAIN_END = -(CARS + GAP + STREAKS + 100) // fully off the left edge, streaks too
 
@@ -67,9 +70,10 @@ function Words({ show, slot }: { show: "lead" | "again"; slot: string }) {
                 display: "flex",
                 flexWrap: "wrap",
                 justifyContent: "center",
-                gap: "0 48px",
-                width: 1600,
-                fontSize: 290,
+                // 9:16 stacks the line in three: NEVER MISS / YOUR TRAIN / AGAIN.
+                gap: VERTICAL ? "0 40px" : "0 48px",
+                width: VERTICAL ? 940 : 1600,
+                fontSize: VERTICAL ? 220 : 290,
                 fontWeight: 400,
                 letterSpacing: "0.01em",
                 lineHeight: 0.92,
@@ -132,7 +136,7 @@ function SideTrain({ x }: { x: MotionValue<number> }) {
         <motion.div
             style={{
                 position: "absolute",
-                top: 600,
+                top: TRAIN_TOP,
                 left: 0,
                 display: "flex",
                 alignItems: "flex-end",
