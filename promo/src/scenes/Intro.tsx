@@ -1,0 +1,80 @@
+import { motion } from "motion/react"
+import type { SceneProps } from "../App"
+import { ease, spring } from "../ui"
+
+const WORD = "Transit".split("")
+
+export function Intro(_: SceneProps) {
+    return (
+        <div className="layer" style={{ display: "grid", placeItems: "center" }}>
+            {/* Rings that ripple out as the icon lands */}
+            {[0, 1, 2].map((i) => (
+                <motion.div
+                    key={i}
+                    style={{
+                        position: "absolute",
+                        width: 300,
+                        height: 300,
+                        borderRadius: "50%",
+                        border: "3px solid var(--pink)",
+                    }}
+                    initial={{ scale: 0.6, opacity: 0 }}
+                    animate={{ scale: [0.6, 3.4], opacity: [0, 0.7, 0] }}
+                    transition={{ duration: 1.8, delay: 0.35 + i * 0.22, ease: "easeOut", opacity: { duration: 1.8, delay: 0.35 + i * 0.22, times: [0, 0.08, 1] } }}
+                />
+            ))}
+
+            <motion.div
+                style={{ display: "flex", alignItems: "center" }}
+                initial={{ scale: 1 }}
+                animate={{ scale: [1, 1, 1.06] }}
+                transition={{ duration: 3.6, times: [0, 0.6, 1], ease: "easeIn" }}
+            >
+                <motion.img
+                    src="./icon-round.png"
+                    width={300}
+                    height={300}
+                    style={{ display: "block", filter: "drop-shadow(0 30px 60px rgba(255,47,109,0.35))" }}
+                    initial={{ scale: 0, rotate: -40 }}
+                    animate={{ scale: 1, rotate: 0 }}
+                    transition={{ ...spring, stiffness: 180, damping: 14, delay: 0.2 }}
+                />
+                <motion.div
+                    style={{ overflow: "hidden", display: "flex", alignItems: "center" }}
+                    initial={{ width: 0 }}
+                    animate={{ width: 560 }}
+                    transition={{ duration: 0.9, ease, delay: 1.3 }}
+                >
+                    <div style={{ display: "flex", paddingLeft: 24 }}>
+                        {WORD.map((c, i) => (
+                            <motion.span
+                                key={i}
+                                style={{
+                                    fontSize: 172,
+                                    fontWeight: 800,
+                                    letterSpacing: "-0.055em",
+                                    display: "inline-block",
+                                }}
+                                initial={{ y: 120, opacity: 0 }}
+                                animate={{ y: 0, opacity: 1 }}
+                                transition={{ ...spring, delay: 1.45 + i * 0.05 }}
+                            >
+                                {c}
+                            </motion.span>
+                        ))}
+                    </div>
+                </motion.div>
+            </motion.div>
+
+            <motion.div
+                className="sub"
+                style={{ position: "absolute", top: 760, fontSize: 38, color: "var(--fg)", opacity: 0.8 }}
+                initial={{ opacity: 0, y: 20, filter: "blur(8px)" }}
+                animate={{ opacity: 0.85, y: 0, filter: "blur(0px)" }}
+                transition={{ duration: 0.8, ease, delay: 2.2 }}
+            >
+                Every train. Every stop. <span className="grad-text" style={{ fontWeight: 600 }}>Live.</span>
+            </motion.div>
+        </div>
+    )
+}
