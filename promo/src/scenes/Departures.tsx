@@ -1,17 +1,26 @@
-import { AnimatePresence, motion, useTransform } from "motion/react"
+import { AnimatePresence, motion } from "motion/react"
+import { Bell, ChevronLeft, CircleEllipsis, Rss, Star } from "lucide-react"
 import type { SceneProps } from "../App"
 import { D } from "../timeline"
-import { ease, FadeUp, LiveDot, Phone, RevealLines, StatusBar, TrainIcon, useAfter, spring } from "../ui"
+import { ease, FadeUp, LiveDot, Phone, RevealLines, spring, StatusBar, useStep } from "../ui"
+import { C, Capsule, CapsuleIcon, Chip, GlassButton, RouteBadge, T, type RouteName } from "../app-ui"
 
-type Row = { line: string; color: string; to: string; platform: number; mins: number }
+type Row = { route: RouteName; to: string; platform: number; time: string; mins: number; away?: number; cars?: number; live?: "live" | "limited" }
 
+// It's 8:42am at Waitematā.
 const ROWS: Row[] = [
-    { line: "Eastern", color: "var(--pink)", to: "Manukau", platform: 2, mins: 2 },
-    { line: "Western", color: "var(--cyan)", to: "Swanson", platform: 4, mins: 6 },
-    { line: "Southern", color: "var(--orange)", to: "Pukekohe", platform: 1, mins: 9 },
-    { line: "Onehunga", color: "#b392ff", to: "Onehunga", platform: 3, mins: 14 },
-    { line: "Eastern", color: "var(--pink)", to: "Manukau", platform: 2, mins: 17 },
+    { route: "EAST", to: "Manukau", platform: 2, time: "8:44am", mins: 2, away: 2, cars: 6, live: "live" },
+    { route: "WEST", to: "Swanson", platform: 4, time: "8:47am", mins: 5, away: 5, cars: 6, live: "live" },
+    { route: "STH", to: "Pukekohe", platform: 1, time: "8:51am", mins: 9, live: "limited" },
+    { route: "ONE", to: "Onehunga", platform: 3, time: "8:55am", mins: 13 },
+    { route: "EAST", to: "Manukau", platform: 2, time: "9:04am", mins: 22 },
+    { route: "WEST", to: "Swanson", platform: 4, time: "9:07am", mins: 25 },
+    { route: "STH", to: "Pukekohe", platform: 1, time: "9:12am", mins: 30 },
+    { route: "ONE", to: "Onehunga", platform: 3, time: "9:17am", mins: 35 },
 ]
+
+/** When the board changes: the first train counts down to "Now", the second changes platform. */
+const BEATS = [D + 2.0, D + 3.0, D + 3.8]
 
 export function Departures({ local }: SceneProps) {
     return (
@@ -24,10 +33,10 @@ export function Departures({ local }: SceneProps) {
                     className="headline"
                     style={{ marginTop: 28 }}
                     delay={D + 0.1}
-                    lines={["Know the second", <span className="grad-text">it arrives.</span>]}
+                    lines={["Know when it's", <span className="grad-text">really coming.</span>]}
                 />
                 <FadeUp delay={D + 0.5} className="sub" style={{ marginTop: 36, width: 700 }}>
-                    Real-time countdowns, platforms and delays for every train, straight from the network.
+                    Live countdowns, stops away, platforms and changes for every train, straight from the network.
                 </FadeUp>
             </div>
 
@@ -37,11 +46,7 @@ export function Departures({ local }: SceneProps) {
                 animate={{ y: 0, rotate: 0 }}
                 transition={{ ...spring, stiffness: 90, damping: 18, delay: D + 0.15 }}
             >
-                <motion.div
-                    initial={{ rotateY: -22 }}
-                    animate={{ rotateY: -8 }}
-                    transition={{ duration: 5, ease: "easeOut", delay: D }}
-                >
+                <motion.div initial={{ rotateY: -22 }} animate={{ rotateY: -8 }} transition={{ duration: 5.5, ease: "easeOut", delay: D }}>
                     <Phone>
                         <StatusBar />
                         <Board local={local} />
@@ -52,139 +57,112 @@ export function Departures({ local }: SceneProps) {
     )
 }
 
+/** `StopBoardView`: glass header, platform chips, then one card of `DepartureRow`s. */
 function Board({ local }: SceneProps) {
+    const step = useStep(local, BEATS)
     return (
-        <div style={{ padding: "74px 20px 0" }}>
-            <div style={{ fontSize: 15, color: "var(--muted)", fontWeight: 600, letterSpacing: "0.06em", textTransform: "uppercase" }}>
-                Train station
+        <div style={{ paddingTop: 59 }}>
+            <div style={{ display: "flex", alignItems: "center", gap: 12, padding: "8px 16px" }}>
+                <GlassButton icon={ChevronLeft} />
+                <div style={{ flex: 1, minWidth: 0 }}>
+                    <div style={{ ...T.pageTitle, fontSize: 17, color: C.foreground }}>Waitematā</div>
+                    <div style={{ ...T.meta, color: C.mutedForeground }}>Train station</div>
+                </div>
+                <Capsule>
+                    <CapsuleIcon icon={Bell} />
+                    <CapsuleIcon icon={Star} color="#eab308" fill="#eab308" />
+                    <CapsuleIcon icon={CircleEllipsis} />
+                </Capsule>
             </div>
-            <div style={{ fontSize: 32, fontWeight: 700, letterSpacing: "-0.03em", marginTop: 4 }}>Waitematā</div>
-            <div style={{ display: "flex", gap: 8, marginTop: 14 }}>
-                {["All", "Trains", "Platform 2"].map((c, i) => (
-                    <span
-                        key={c}
-                        className="chip"
-                        style={{
-                            background: i === 1 ? "var(--fg)" : "var(--card-2)",
-                            color: i === 1 ? "var(--bg)" : "var(--fg)",
-                        }}
-                    >
-                        {c}
-                    </span>
+            <div style={{ display: "flex", gap: 8, padding: "8px 16px", overflow: "hidden" }}>
+                <Chip label="All platforms" selected />
+                {[1, 2, 3, 4].map((p) => (
+                    <Chip key={p} label={`Platform ${p}`} />
                 ))}
             </div>
-            <div style={{ display: "flex", flexDirection: "column", gap: 10, marginTop: 20 }}>
+            <motion.div
+                style={{
+                    margin: "8px 16px 0",
+                    borderRadius: 12,
+                    border: `1px solid ${C.border}`,
+                    background: C.card,
+                    overflow: "hidden",
+                }}
+                initial={{ opacity: 0, y: 30 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.7, ease, delay: D + 0.6 }}
+            >
                 {ROWS.map((r, i) => (
                     <motion.div
                         key={i}
-                        initial={{ opacity: 0, x: 60 }}
+                        style={{ borderTop: i ? `0.5px solid ${C.border}` : undefined }}
+                        initial={{ opacity: 0, x: 40 }}
                         animate={{ opacity: 1, x: 0 }}
-                        transition={{ duration: 0.7, ease, delay: D + 0.7 + i * 0.09 }}
+                        transition={{ duration: 0.6, ease, delay: D + 0.7 + i * 0.07 }}
                     >
-                        <DepartureRow row={r} index={i} local={local} />
+                        <DepartureRow row={r} index={i} step={step} />
                     </motion.div>
                 ))}
-            </div>
+            </motion.div>
         </div>
     )
 }
 
-function DepartureRow({ row, index, local }: { row: Row; index: number; local: SceneProps["local"] }) {
-    const delayed = useAfter(local, D + 2.7) && index === 1
+/** `DepartureRow`: badge, headsign, the details that fit, live icon and countdown. */
+function DepartureRow({ row, index, step }: { row: Row; index: number; step: number }) {
+    const first = index === 0
+    const mins = first ? (step >= 2 ? 0 : step >= 0 ? row.mins - 1 : row.mins) : row.mins
+    const atStop = first && step >= 2
+    const platformChanged = index === 1 && step >= 1
+
+    const details: { text: string; color?: string }[] = []
+    if (platformChanged) details.push({ text: "Now platform 3", color: C.danger })
+    else details.push({ text: `Platform ${row.platform}` })
+    if (atStop) details.push({ text: "At the stop", color: C.live })
+    else if (row.away) details.push({ text: `${first && step >= 0 ? row.away - 1 : row.away} ${row.away === 1 ? "stop" : "stops"} away` })
+    details.push({ text: row.time })
+    if (row.cars) details.push({ text: `${row.cars} cars` })
+
+    const live = !!row.live
+    const label = mins < 1 ? "Now" : `${mins} min`
     return (
-        <div
-            style={{
-                position: "relative",
-                display: "flex",
-                alignItems: "center",
-                gap: 14,
-                padding: "16px 16px 16px 18px",
-                borderRadius: 20,
-                background: index === 0 ? "var(--card-2)" : "var(--card)",
-                border: index === 0 ? "1.5px solid rgba(255,47,109,0.5)" : "1.5px solid transparent",
-                overflow: "hidden",
-            }}
-        >
-            <div
-                style={{
-                    width: 44,
-                    height: 44,
-                    borderRadius: 14,
-                    background: row.color,
-                    display: "grid",
-                    placeItems: "center",
-                    flex: "none",
-                }}
-            >
-                <TrainIcon size={24} color="#0b0b10" />
+        <div style={{ display: "flex", alignItems: "center", gap: 12, padding: "12px 14px" }}>
+            <div style={{ minWidth: 44 }}>
+                <RouteBadge name={row.route} />
             </div>
-            <div style={{ flex: 1, minWidth: 0 }}>
-                <div style={{ fontSize: 19, fontWeight: 700, letterSpacing: "-0.02em" }}>{row.to}</div>
-                <div style={{ fontSize: 14, color: "var(--muted)", marginTop: 2, display: "flex", gap: 8, alignItems: "center" }}>
-                    {row.line} · Plat {row.platform}
-                    <AnimatePresence>
-                        {delayed && (
-                            <motion.span
-                                style={{
-                                    fontSize: 12,
-                                    fontWeight: 700,
-                                    padding: "2px 7px",
-                                    borderRadius: 6,
-                                    background: "rgba(255,154,46,0.18)",
-                                    color: "var(--orange)",
-                                }}
-                                initial={{ scale: 0, opacity: 0 }}
-                                animate={{ scale: 1, opacity: 1 }}
-                                transition={{ type: "spring", stiffness: 500, damping: 18 }}
-                            >
-                                +2 late
-                            </motion.span>
-                        )}
-                    </AnimatePresence>
+            <div style={{ flex: 1, minWidth: 0, display: "flex", flexDirection: "column", gap: 3 }}>
+                <div style={{ ...T.bodyMedium, color: C.foreground, whiteSpace: "nowrap" }}>{row.to}</div>
+                {/* Like the app's FitRow: items that don't fit drop whole (they wrap onto a hidden second line). */}
+                <div style={{ display: "flex", flexWrap: "wrap", columnGap: 10, height: 17, overflow: "hidden", whiteSpace: "nowrap" }}>
+                    {details.map((d, i) => (
+                        <motion.span
+                            key={d.text}
+                            style={{ ...(d.color ? T.metaMedium : T.meta), color: d.color ?? C.mutedForeground, flex: "none" }}
+                            initial={i < 2 && d.color ? { opacity: 0, y: 6 } : false}
+                            animate={{ opacity: 1, y: 0 }}
+                            transition={{ duration: 0.35, ease }}
+                        >
+                            {d.text}
+                        </motion.span>
+                    ))}
                 </div>
             </div>
-            <div style={{ textAlign: "right" }}>
-                {index === 0 ? (
-                    <Countdown local={local} />
-                ) : (
-                    <Flip value={delayed ? row.mins + 2 : row.mins} warn={delayed} />
-                )}
-                <div style={{ fontSize: 12, color: "var(--muted)", display: "flex", gap: 5, alignItems: "center", justifyContent: "flex-end" }}>
-                    {index < 3 && <LiveDot size={7} />} {index === 0 ? "arriving" : "min"}
-                </div>
+            {row.live === "live" && <Rss size={11} color={C.live} strokeWidth={2.6} />}
+            <div style={{ height: 22, overflow: "hidden", position: "relative" }}>
+                <AnimatePresence initial={false} mode="popLayout">
+                    <motion.div
+                        key={label}
+                        style={{ ...T.minutes, color: live ? C.live : C.foreground, whiteSpace: "nowrap", lineHeight: "22px" }}
+                        initial={{ y: 22 }}
+                        animate={{ y: 0 }}
+                        exit={{ y: -22 }}
+                        transition={{ duration: 0.4, ease }}
+                    >
+                        {label}
+                    </motion.div>
+                </AnimatePresence>
             </div>
         </div>
     )
 }
 
-/** m:ss ticking down in real time from 1:52. */
-function Countdown({ local }: SceneProps) {
-    const text = useTransform(local, (s) => {
-        const left = Math.max(0, Math.round(112 - Math.max(0, s - D)))
-        return `${Math.floor(left / 60)}:${String(left % 60).padStart(2, "0")}`
-    })
-    return (
-        <motion.div style={{ fontSize: 30, fontWeight: 800, letterSpacing: "-0.03em", color: "var(--pink-2)" }}>
-            {text}
-        </motion.div>
-    )
-}
-
-function Flip({ value, warn }: { value: number; warn: boolean }) {
-    return (
-        <div style={{ height: 36, overflow: "hidden", position: "relative", minWidth: 40 }}>
-            <AnimatePresence initial={false} mode="popLayout">
-                <motion.div
-                    key={value}
-                    style={{ fontSize: 30, fontWeight: 800, letterSpacing: "-0.03em", color: warn ? "var(--orange)" : "var(--fg)" }}
-                    initial={{ y: 36 }}
-                    animate={{ y: 0 }}
-                    exit={{ y: -36 }}
-                    transition={{ duration: 0.45, ease }}
-                >
-                    {value}
-                </motion.div>
-            </AnimatePresence>
-        </div>
-    )
-}

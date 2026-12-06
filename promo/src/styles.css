@@ -12,8 +12,15 @@
     --lilac: #e6dcff;
     --purple: #3a1d5c;
     --green: #5fe08f;
-    --font: "Inter Display", "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+    --font: "Geist", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
 }
+
+/* Geist, as the app uses (copied from mobile/assets/fonts). */
+@font-face { font-family: "Geist"; src: url("/fonts/Geist-Regular.ttf"); font-weight: 400; }
+@font-face { font-family: "Geist"; src: url("/fonts/Geist-Medium.ttf"); font-weight: 500; }
+@font-face { font-family: "Geist"; src: url("/fonts/Geist-SemiBold.ttf"); font-weight: 600; }
+@font-face { font-family: "Geist"; src: url("/fonts/Geist-Bold.ttf"); font-weight: 700 900; }
+@font-face { font-family: "Geist Mono"; src: url("/fonts/GeistMono-Medium.ttf"); font-weight: 500; }
 
 * { box-sizing: border-box; margin: 0; padding: 0; }
 

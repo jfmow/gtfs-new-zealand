@@ -13,8 +13,8 @@ export function Intro(_: SceneProps) {
                     key={i}
                     style={{
                         position: "absolute",
-                        width: 300,
-                        height: 300,
+                        width: 260,
+                        height: 260,
                         borderRadius: "50%",
                         border: "3px solid var(--pink)",
                     }}
@@ -31,10 +31,10 @@ export function Intro(_: SceneProps) {
                 transition={{ duration: 3.6, times: [0, 0.6, 1], ease: "easeIn" }}
             >
                 <motion.img
-                    src="./icon-round.png"
-                    width={300}
-                    height={300}
-                    style={{ display: "block", filter: "drop-shadow(0 30px 60px rgba(255,47,109,0.35))" }}
+                    src="./app-icon.png"
+                    width={260}
+                    height={260}
+                    style={{ display: "block", borderRadius: 260 * 0.2237, boxShadow: "0 30px 80px rgba(255,47,109,0.3)" }}
                     initial={{ scale: 0, rotate: -40 }}
                     animate={{ scale: 1, rotate: 0 }}
                     transition={{ ...spring, stiffness: 180, damping: 14, delay: 0.2 }}
@@ -45,7 +45,7 @@ export function Intro(_: SceneProps) {
                     animate={{ width: 560 }}
                     transition={{ duration: 0.9, ease, delay: 1.3 }}
                 >
-                    <div style={{ display: "flex", paddingLeft: 24 }}>
+                    <div style={{ display: "flex", paddingLeft: 40 }}>
                         {WORD.map((c, i) => (
                             <motion.span
                                 key={i}

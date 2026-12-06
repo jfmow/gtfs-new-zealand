@@ -21,6 +21,13 @@ writes stills instead, which is quicker for checking a change.
 - `src/scenes/`: one file per scene (intro, hook, departures, live map, planner,
   Lock Screen, regions, outro).
 - `src/ui.tsx`: the phone mockup, text reveals and other shared pieces.
+- `src/app-ui.tsx`: the app's own look for the phone screens: the dark "Bush" palette,
+  type scale, route badges, glass buttons, chips, leg bar, map markers and tab bar,
+  copied from `mobile/src/theme` and `mobile/src/components`. The screens are the stop
+  board (`StopBoardView`), the Map tab, the Planner tab (`PlanCard`) and the trip Live
+  Activity (`targets/widgets/TripLiveActivity.swift`). Data on them is sample data, and
+  route colours are stand-ins for the feed's.
+- `public/fonts`, `public/app-icon.png`: Geist and the app icon, from `mobile/assets`.
 
 The renderer opens the page with `?render`, which turns on Motion's manual timing
 (`MotionGlobalConfig.useManualTiming` + `processFrame`). It steps the clock one frame at a

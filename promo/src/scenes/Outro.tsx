@@ -22,15 +22,15 @@ export function Outro(_: SceneProps) {
             />
             <div style={{ display: "flex", flexDirection: "column", alignItems: "center", position: "relative" }}>
                 <motion.img
-                    src="./icon-round.png"
-                    width={220}
-                    height={220}
-                    style={{ filter: "drop-shadow(0 30px 60px rgba(255,47,109,0.4))" }}
+                    src="./app-icon.png"
+                    width={200}
+                    height={200}
+                    style={{ borderRadius: 200 * 0.2237, boxShadow: "0 30px 80px rgba(255,47,109,0.35)" }}
                     initial={{ scale: 0, rotate: 30, y: 40 }}
                     animate={{ scale: 1, rotate: 0, y: 0 }}
                     transition={{ ...spring, stiffness: 200, damping: 13, delay: D + 0.1 }}
                 />
-                <span className="mask" style={{ marginTop: 8 }}>
+                <span className="mask" style={{ marginTop: 28 }}>
                     <motion.div
                         style={{ fontSize: 150, fontWeight: 800, letterSpacing: "-0.055em", lineHeight: 1 }}
                         initial={{ y: "110%" }}

@@ -148,7 +148,7 @@ export function useStep(local: MotionValue<number>, times: number[]) {
 export function Phone({
     children,
     style,
-    screen = "var(--bg)",
+    screen = "#0C1410",
 }: {
     children: ReactNode
     style?: CSSProperties

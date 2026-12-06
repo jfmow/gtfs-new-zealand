@@ -1,14 +1,19 @@
-import { motion, useTransform } from "motion/react"
+import { motion } from "motion/react"
+import { MapPin, TrainFront } from "lucide-react"
 import type { SceneProps } from "../App"
 import { D } from "../timeline"
-import { ease, FadeUp, LiveDot, Phone, RevealLines, spring, StatusBar, TrainIcon } from "../ui"
+import { ease, FadeUp, LiveDot, Phone, RevealLines, spring, StatusBar, useStep } from "../ui"
+import { AppIcon, C, ROUTES, font, textOn } from "../app-ui"
 
-const STOPS = ["Waitematā", "Te Waihorotiu", "Karanga-a-Hape", "Maungawhau", "Kingsland"]
+/** Stops to Kingsland as the train runs out from Waitematā, then "Next". */
+const AWAY = [4, 3, 2, 1]
+export const STOP_TIMES = [D + 0.6, D + 1.4, D + 2.2, D + 3.0]
+export const NOTIFY_AT = D + 3.1
 
 export function LockScreen({ local }: SceneProps) {
     return (
         <div className="layer">
-            <div style={{ position: "absolute", left: 170, top: 320, width: 820 }}>
+            <div style={{ position: "absolute", left: 170, top: 320, width: 900 }}>
                 <FadeUp delay={D} className="eyebrow">
                     <LiveDot /> Live Activities &amp; alerts
                 </FadeUp>
@@ -19,17 +24,17 @@ export function LockScreen({ local }: SceneProps) {
                     lines={["Your trip, on the", <span className="grad-text">Lock Screen.</span>]}
                 />
                 <FadeUp delay={D + 0.5} className="sub" style={{ marginTop: 36, width: 700 }}>
-                    A live countdown, every stop, and a nudge when it's time to get off.
+                    Stops to go at a glance, and a nudge when it's time to get off.
                 </FadeUp>
             </div>
 
             <motion.div
-                style={{ position: "absolute", left: 1200, top: 100 }}
+                style={{ position: "absolute", left: 1230, top: 100 }}
                 initial={{ y: 1000, rotate: -6 }}
                 animate={{ y: 0, rotate: 0 }}
                 transition={{ ...spring, stiffness: 90, damping: 18, delay: D + 0.1 }}
             >
-                <Phone screen="linear-gradient(170deg, #3a1d5c 0%, #6a1d4f 45%, #ff2f6d 120%)">
+                <Phone screen="linear-gradient(170deg, #1d3326 0%, #233a2c 35%, #3a1d5c 85%, #5b1f4c 120%)">
                     <StatusBar time="" color="#fff" />
                     <LockContent local={local} />
                 </Phone>
@@ -39,127 +44,161 @@ export function LockScreen({ local }: SceneProps) {
 }
 
 function LockContent({ local }: SceneProps) {
-    // The train moves from Te Waihorotiu towards Kingsland as the scene plays.
-    const progress = useTransform(local, [D + 0.8, D + 4.6], [0.25, 0.78], { clamp: true })
-    const left = useTransform(progress, (p) => `${p * 100}%`)
-    const mins = useTransform(local, (s): string => (s < D + 2.6 ? "4" : s < D + 3.9 ? "3" : "2"))
+    const step = useStep(local, STOP_TIMES)
+    const away = AWAY[Math.max(0, step)]
+    const next = away === 1
 
     return (
         <div style={{ position: "absolute", inset: 0, color: "#fff" }}>
-            <div style={{ textAlign: "center", marginTop: 92 }}>
-                <div style={{ fontSize: 22, fontWeight: 600, opacity: 0.85 }}>Sunday 6 December</div>
-                <div style={{ fontSize: 118, fontWeight: 700, letterSpacing: "-0.04em", lineHeight: 1, marginTop: 4 }}>8:52</div>
+            <div style={{ textAlign: "center", marginTop: 78, fontFamily: "system-ui, -apple-system, sans-serif" }}>
+                <div style={{ fontSize: 20, fontWeight: 600, opacity: 0.85 }}>Sunday 6 December</div>
+                <div style={{ fontSize: 104, fontWeight: 700, letterSpacing: "-0.03em", lineHeight: 1, marginTop: 2 }}>8:52</div>
             </div>
 
-            {/* Notification drops in from the top */}
+            {/* "Get off at the next stop" arrives as a notification */}
             <motion.div
                 style={{
                     position: "absolute",
-                    left: 14,
-                    right: 14,
-                    top: 330,
-                    padding: 16,
-                    borderRadius: 26,
-                    background: "rgba(30,20,40,0.55)",
-                    backdropFilter: "blur(20px)",
+                    left: 12,
+                    right: 12,
+                    top: 300,
+                    padding: "13px 14px",
+                    borderRadius: 24,
+                    background: "rgba(40,48,44,0.62)",
+                    backdropFilter: "blur(24px)",
                     display: "flex",
-                    gap: 14,
+                    gap: 12,
                     alignItems: "center",
-                    boxShadow: "0 20px 40px rgba(0,0,0,0.3)",
+                    boxShadow: "0 16px 40px rgba(0,0,0,0.3)",
+                    fontFamily: "system-ui, -apple-system, sans-serif",
                 }}
-                initial={{ opacity: 0, y: -60, scale: 0.9 }}
+                initial={{ opacity: 0, y: -50, scale: 0.92 }}
                 animate={{ opacity: 1, y: 0, scale: 1 }}
-                transition={{ ...spring, delay: D + 3.1 }}
+                transition={{ ...spring, delay: NOTIFY_AT }}
             >
-                <img src="./icon-round.png" width={46} height={46} style={{ borderRadius: 12, background: "#1d1030" }} />
-                <div style={{ flex: 1 }}>
-                    <div style={{ display: "flex", justifyContent: "space-between", fontSize: 15, fontWeight: 700 }}>
-                        Get off at the next stop <span style={{ opacity: 0.6, fontWeight: 500 }}>now</span>
+                <AppIcon size={38} />
+                <div style={{ flex: 1, minWidth: 0 }}>
+                    <div style={{ display: "flex", justifyContent: "space-between", fontSize: 15, fontWeight: 600 }}>
+                        Get off at the next stop <span style={{ opacity: 0.55, fontWeight: 400, fontSize: 13 }}>now</span>
                     </div>
-                    <div style={{ fontSize: 15, opacity: 0.8, marginTop: 2 }}>Kingsland · doors on the left</div>
+                    <div style={{ fontSize: 15, opacity: 0.85, marginTop: 1 }}>Kingsland</div>
                 </div>
             </motion.div>
 
-            {/* Live Activity */}
+            {/* The trip Live Activity (TripLockScreen) */}
             <motion.div
                 style={{
                     position: "absolute",
-                    left: 14,
-                    right: 14,
-                    bottom: 110,
-                    padding: "20px 20px 22px",
-                    borderRadius: 30,
-                    background: "rgba(10,8,16,0.72)",
-                    backdropFilter: "blur(24px)",
-                    boxShadow: "0 20px 50px rgba(0,0,0,0.35)",
+                    left: 12,
+                    right: 12,
+                    bottom: 96,
+                    borderRadius: 24,
+                    background: C.card,
+                    padding: "14px 16px",
+                    display: "flex",
+                    flexDirection: "column",
+                    gap: 12,
+                    boxShadow: "0 16px 40px rgba(0,0,0,0.35)",
                 }}
                 initial={{ opacity: 0, y: 80 }}
                 animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.8, ease, delay: D + 0.6 }}
+                transition={{ duration: 0.8, ease, delay: D + 0.5 }}
             >
                 <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
-                    <div style={{ width: 44, height: 44, borderRadius: 13, background: "var(--cyan)", display: "grid", placeItems: "center" }}>
-                        <TrainIcon size={26} color="#0b0b10" />
-                    </div>
-                    <div style={{ flex: 1 }}>
-                        <div style={{ fontSize: 18, fontWeight: 700 }}>Western Line</div>
-                        <div style={{ fontSize: 14, opacity: 0.65 }}>to Kingsland · on time</div>
-                    </div>
-                    <div style={{ textAlign: "right" }}>
-                        <div style={{ fontSize: 34, fontWeight: 800, letterSpacing: "-0.03em", lineHeight: 1 }}>
-                            <motion.span>{mins}</motion.span>
-                            <span style={{ fontSize: 17, fontWeight: 600, opacity: 0.7 }}> min</span>
+                    <Tile />
+                    <div style={{ flex: 1, minWidth: 0, display: "flex", flexDirection: "column", gap: 2 }}>
+                        <div style={{ ...font.semibold, fontSize: 17, color: next ? C.warning : C.foreground, lineHeight: 1.2 }}>
+                            {next ? "Get off next stop" : "Get off at Kingsland"}
                         </div>
+                        <div style={{ ...font.regular, fontSize: 14, color: C.mutedForeground }}>Arrives 9:02am</div>
+                    </div>
+                    <div style={{ display: "flex", flexDirection: "column", alignItems: "flex-end", minWidth: 60 }}>
+                        <div style={{ height: 34, overflow: "hidden" }}>
+                            <motion.div
+                                key={away}
+                                style={{ ...font.bold, fontSize: 30, lineHeight: "34px", fontVariantNumeric: "tabular-nums", color: next ? C.warning : C.foreground }}
+                                initial={{ y: 34 }}
+                                animate={{ y: 0 }}
+                                transition={{ duration: 0.4, ease }}
+                            >
+                                {next ? "Next" : away}
+                            </motion.div>
+                        </div>
+                        <div style={{ ...font.medium, fontSize: 12, color: C.mutedForeground }}>{next ? "stop" : "stops away"}</div>
                     </div>
                 </div>
-
-                <div style={{ position: "relative", height: 26, marginTop: 20 }}>
-                    <div style={{ position: "absolute", top: 11, left: 0, right: 0, height: 4, borderRadius: 4, background: "rgba(255,255,255,0.18)" }} />
-                    <motion.div
-                        style={{ position: "absolute", top: 11, left: 0, height: 4, borderRadius: 4, background: "var(--cyan)", width: left }}
-                    />
-                    {STOPS.map((s, i) => (
-                        <div
-                            key={s}
-                            style={{
-                                position: "absolute",
-                                top: 6,
-                                left: `${(i / (STOPS.length - 1)) * 100}%`,
-                                width: 14,
-                                height: 14,
-                                marginLeft: i === 0 ? 0 : i === STOPS.length - 1 ? -14 : -7,
-                                borderRadius: 99,
-                                background: "#0a0810",
-                                border: "3px solid rgba(255,255,255,0.7)",
-                            }}
-                        />
-                    ))}
-                    <motion.div
-                        style={{
-                            position: "absolute",
-                            top: -3,
-                            left,
-                            marginLeft: -16,
-                            width: 32,
-                            height: 32,
-                            borderRadius: 99,
-                            background: "var(--cyan)",
-                            border: "3px solid #fff",
-                            display: "grid",
-                            placeItems: "center",
-                            boxShadow: "0 0 20px rgba(76,201,255,0.8)",
-                        }}
-                    >
-                        <TrainIcon size={16} color="#0b0b10" />
-                    </motion.div>
-                </div>
-                <div style={{ display: "flex", justifyContent: "space-between", marginTop: 10, fontSize: 13, opacity: 0.7 }}>
-                    <span>Waitematā</span>
-                    <span>Kingsland</span>
+                <Track fraction={1 - away / 8} />
+                <div style={{ display: "flex", alignItems: "center", gap: 6, ...font.medium, fontSize: 13, color: C.mutedForeground }}>
+                    <span style={{ width: 7, height: 7, borderRadius: 4, background: C.success }} />
+                    Live <span>On time</span>
                 </div>
             </motion.div>
 
-            <div style={{ position: "absolute", bottom: 20, left: "50%", width: 140, height: 5, marginLeft: -70, borderRadius: 9, background: "#fff" }} />
+            <div style={{ position: "absolute", bottom: 10, left: "50%", width: 140, height: 5, marginLeft: -70, borderRadius: 9, background: "#fff" }} />
+        </div>
+    )
+}
+
+/** `TripTile`: the route's colour with its vehicle and name. */
+function Tile() {
+    const bg = ROUTES.WEST
+    const fg = textOn(bg)
+    return (
+        <div
+            style={{
+                width: 46,
+                height: 46,
+                borderRadius: 46 * 0.3,
+                background: bg,
+                color: fg,
+                display: "flex",
+                flexDirection: "column",
+                alignItems: "center",
+                justifyContent: "center",
+                gap: 1,
+                flex: "none",
+            }}
+        >
+            <TrainFront size={13} strokeWidth={2.6} />
+            <span style={{ ...font.bold, fontSize: 13.8, lineHeight: 1 }}>WEST</span>
+        </div>
+    )
+}
+
+/** `TripTrack`: the train sliding in toward your stop, eight stops out. */
+function Track({ fraction }: { fraction: number }) {
+    const color = ROUTES.WEST
+    return (
+        <div style={{ position: "relative", height: 18 }}>
+            <div style={{ position: "absolute", top: 6, left: 0, right: 0, height: 6, borderRadius: 3, background: C.border }} />
+            <motion.div
+                style={{ position: "absolute", top: 6, left: 0, height: 6, borderRadius: 3, background: color }}
+                animate={{ width: `${fraction * 100}%` }}
+                transition={{ duration: 0.7, ease }}
+            />
+            <div style={{ position: "absolute", right: -2, top: 0, width: 18, height: 18, borderRadius: 9, background: C.card, display: "grid", placeItems: "center" }}>
+                <div style={{ width: 16, height: 16, borderRadius: 8, background: C.danger, display: "grid", placeItems: "center" }}>
+                    <MapPin size={10} color={C.card} strokeWidth={3} />
+                </div>
+            </div>
+            <motion.div
+                style={{
+                    position: "absolute",
+                    top: 0,
+                    marginLeft: -9,
+                    width: 18,
+                    height: 18,
+                    borderRadius: 9,
+                    background: color,
+                    border: `2px solid ${C.card}`,
+                    display: "grid",
+                    placeItems: "center",
+                }}
+                animate={{ left: `${fraction * 100}%` }}
+                transition={{ duration: 0.7, ease }}
+            >
+                <TrainFront size={9} color="#fff" strokeWidth={3} />
+            </motion.div>
         </div>
     )
 }

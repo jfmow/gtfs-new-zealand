@@ -1,58 +1,27 @@
 import { motion, useTransform } from "motion/react"
+import { AlarmClock, ArrowRight, ArrowUpDown, Bookmark, ChevronDown, Clock, Search, Settings, SlidersHorizontal } from "lucide-react"
 import type { SceneProps } from "../App"
 import { D } from "../timeline"
-import { ease, FadeUp, RevealLines, spring, TrainIcon, useAfter, WalkIcon } from "../ui"
+import { ease, FadeUp, Phone, RevealLines, spring, StatusBar, useAfter } from "../ui"
+import { Badge, C, GlassButton, LegBar, T, TabBar, type Leg } from "../app-ui"
 
-type Leg = { kind: "walk" | "train" | "bus"; mins: number; label?: string; color?: string }
-type Option = { depart: string; arrive: string; total: number; legs: Leg[]; note: string }
+type Plan = { total: string; leaveIn: string; leave: string; arrive: string; transfers: number; legs: Leg[] }
 
-const OPTIONS: Option[] = [
-    {
-        depart: "8:44",
-        arrive: "9:09",
-        total: 25,
-        note: "Leave in 2 min",
-        legs: [
-            { kind: "walk", mins: 4 },
-            { kind: "train", mins: 15, label: "Western", color: "var(--cyan)" },
-            { kind: "walk", mins: 6 },
-        ],
-    },
-    {
-        depart: "8:49",
-        arrive: "9:17",
-        total: 28,
-        note: "1 change",
-        legs: [
-            { kind: "walk", mins: 3 },
-            { kind: "train", mins: 9, label: "Eastern", color: "var(--pink)" },
-            { kind: "bus", mins: 12, label: "25B", color: "var(--orange)" },
-            { kind: "walk", mins: 4 },
-        ],
-    },
-    {
-        depart: "8:56",
-        arrive: "9:24",
-        total: 28,
-        note: "Fewest steps",
-        legs: [
-            { kind: "walk", mins: 2 },
-            { kind: "bus", mins: 22, label: "NX1", color: "#b392ff" },
-            { kind: "walk", mins: 4 },
-        ],
-    },
+const PLANS: Plan[] = [
+    { total: "25 min", leaveIn: "Leave in 2 min", leave: "8:44am", arrive: "9:09am", transfers: 0, legs: [{ walk: 4 }, { route: "WEST", mins: 15 }, { walk: 6 }] },
+    { total: "28 min", leaveIn: "Leave in 7 min", leave: "8:49am", arrive: "9:17am", transfers: 1, legs: [{ walk: 3 }, { route: "STH", mins: 6 }, { route: "25B", mins: 14 }, { walk: 4 }] },
+    { total: "29 min", leaveIn: "Leave in 13 min", leave: "8:55am", arrive: "9:24am", transfers: 0, legs: [{ walk: 2 }, { route: "25L", mins: 22 }, { walk: 5 }] },
 ]
 
 const DEST = "Eden Park"
 const TYPE_AT = D + 0.9
+export const RESULTS_AT = D + 1.75
+export const TAP_AT = D + 3.9
 
 export function Planner({ local }: SceneProps) {
-    const typed = useTransform(local, (s) => DEST.slice(0, Math.max(0, Math.floor((s - TYPE_AT) / 0.07))))
-    const pressed = useAfter(local, D + 3.9)
-
     return (
         <div className="layer">
-            <div style={{ position: "absolute", left: 170, top: 330, width: 640 }}>
+            <div style={{ position: "absolute", left: 170, top: 330, width: 820 }}>
                 <FadeUp delay={D} className="eyebrow">
                     Journey planner
                 </FadeUp>
@@ -62,152 +31,153 @@ export function Planner({ local }: SceneProps) {
                     delay={D + 0.1}
                     lines={["Plan it in", <span className="grad-text">one tap.</span>]}
                 />
-                <FadeUp delay={D + 0.5} className="sub" style={{ marginTop: 36 }}>
+                <FadeUp delay={D + 0.5} className="sub" style={{ marginTop: 36, width: 680 }}>
                     Trains, buses and walks, ranked by what actually gets you there first.
                 </FadeUp>
             </div>
 
             <motion.div
-                style={{
-                    position: "absolute",
-                    left: 900,
-                    top: 150,
-                    width: 860,
-                    padding: 32,
-                    borderRadius: 40,
-                    background: "rgba(17,30,23,0.9)",
-                    border: "1.5px solid var(--line)",
-                    boxShadow: "0 60px 120px -30px rgba(0,0,0,0.7)",
-                }}
-                initial={{ opacity: 0, y: 80, scale: 0.94 }}
-                animate={{ opacity: 1, y: 0, scale: 1 }}
-                transition={{ duration: 0.9, ease, delay: D + 0.15 }}
+                style={{ position: "absolute", left: 1230, top: 100 }}
+                initial={{ y: 900, rotate: -6 }}
+                animate={{ y: 0, rotate: 0 }}
+                transition={{ ...spring, stiffness: 90, damping: 18, delay: D + 0.1 }}
             >
-                <Field label="From" value="Current location" dot="var(--cyan)" />
-                <div style={{ height: 12 }} />
-                <Field
-                    label="To"
-                    value={
-                        <span>
-                            <motion.span>{typed}</motion.span>
-                            <motion.span
-                                style={{ display: "inline-block", width: 3, height: 30, marginLeft: 3, background: "var(--pink)", verticalAlign: -5 }}
-                                animate={{ opacity: [1, 0, 1] }}
-                                transition={{ duration: 0.8, repeat: Infinity, ease: "linear" }}
-                            />
-                        </span>
-                    }
-                    dot="var(--pink)"
-                />
-
-                <div style={{ display: "flex", flexDirection: "column", gap: 14, marginTop: 26 }}>
-                    {OPTIONS.map((o, i) => (
-                        <motion.div
-                            key={i}
-                            initial={{ opacity: 0, y: 40 }}
-                            animate={{ opacity: 1, y: 0 }}
-                            transition={{ duration: 0.7, ease, delay: D + 1.75 + i * 0.12 }}
-                        >
-                            <OptionCard option={o} best={i === 0} index={i} pressed={pressed && i === 0} />
-                        </motion.div>
-                    ))}
-                </div>
+                <Phone>
+                    <StatusBar />
+                    <PlannerScreen local={local} />
+                </Phone>
             </motion.div>
         </div>
     )
 }
 
-function Field({ label, value, dot }: { label: string; value: React.ReactNode; dot: string }) {
+function PlannerScreen({ local }: SceneProps) {
+    const typed = useTransform(local, (s) => DEST.slice(0, Math.max(0, Math.floor((s - TYPE_AT) / 0.07))))
+    const empty = !useAfter(local, TYPE_AT + 0.07)
+    const pressed = useAfter(local, TAP_AT)
+
     return (
-        <div
-            style={{
-                display: "flex",
-                alignItems: "center",
-                gap: 18,
-                height: 76,
-                padding: "0 26px",
-                borderRadius: 22,
-                background: "var(--card-2)",
-                fontSize: 28,
-            }}
-        >
-            <span style={{ width: 14, height: 14, borderRadius: 99, background: dot, flex: "none" }} />
-            <span style={{ color: "var(--muted)", width: 70, fontSize: 22 }}>{label}</span>
-            <span style={{ fontWeight: 600 }}>{value}</span>
+        <div style={{ paddingTop: 59 }}>
+            {/* Where to? */}
+            <div style={{ display: "flex", alignItems: "center", gap: 10, padding: "8px 16px 0" }}>
+                <div
+                    style={{
+                        flex: 1,
+                        display: "flex",
+                        alignItems: "center",
+                        gap: 8,
+                        height: 44,
+                        padding: "0 14px",
+                        borderRadius: 16,
+                        border: `1px solid ${C.border}`,
+                        background: C.card,
+                    }}
+                >
+                    <Search size={15} color={C.mutedForeground} strokeWidth={2.4} />
+                    <span style={{ ...T.body, color: empty ? C.mutedForeground : C.foreground }}>
+                        {empty ? "Where to?" : <motion.span>{typed}</motion.span>}
+                    </span>
+                    {!empty && (
+                        <motion.span
+                            style={{ width: 2, height: 20, marginLeft: -6, background: C.live, borderRadius: 1 }}
+                            animate={{ opacity: [1, 0, 1] }}
+                            transition={{ duration: 1, repeat: Infinity, ease: "linear" }}
+                        />
+                    )}
+                </div>
+                <GlassButton icon={Settings} size={40} />
+            </div>
+            <div style={{ display: "flex", alignItems: "center", gap: 6, padding: "0 20px", marginTop: 10 }}>
+                <span style={{ width: 7, height: 7, borderRadius: 4, background: C.mutedForeground }} />
+                <span style={{ ...T.meta, color: C.mutedForeground }}>From Current location</span>
+                <span style={{ ...T.meta, color: C.foreground, textDecoration: "underline" }}>Change</span>
+                <ArrowUpDown size={13} color={C.mutedForeground} />
+            </div>
+            <div style={{ display: "flex", gap: 8, padding: "0 16px", marginTop: 10 }}>
+                <Pill icon={<Clock size={12} color={C.foreground} strokeWidth={2.4} />} label="Leave now" trailing />
+                <Pill icon={<SlidersHorizontal size={12} color={C.foreground} strokeWidth={2.4} />} label="Options" />
+            </div>
+
+            <motion.div
+                style={{ display: "flex", justifyContent: "space-between", alignItems: "center", margin: "16px 16px 8px" }}
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                transition={{ duration: 0.3, delay: RESULTS_AT }}
+            >
+                <span style={{ ...T.meta, color: C.mutedForeground }}>3 routes found · planned 8:42am</span>
+                <span style={{ ...T.metaMedium, color: C.foreground, display: "flex", alignItems: "center", gap: 4 }}>
+                    <Bookmark size={15} color={C.foreground} /> Save trip
+                </span>
+            </motion.div>
+
+            <div style={{ display: "flex", flexDirection: "column", gap: 10, padding: "0 16px" }}>
+                {PLANS.map((p, i) => (
+                    <motion.div
+                        key={i}
+                        initial={{ opacity: 0, y: 40 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        transition={{ duration: 0.6, ease, delay: RESULTS_AT + 0.1 + i * 0.12 }}
+                    >
+                        <PlanCard plan={p} index={i} pressed={pressed && i === 0} />
+                    </motion.div>
+                ))}
+            </div>
+
+            <TabBar selected="Planner" />
         </div>
     )
 }
 
-function OptionCard({ option, best, index, pressed }: { option: Option; best: boolean; index: number; pressed: boolean }) {
-    const legDelay = D + 2.0 + index * 0.12
+function Pill({ icon, label, trailing }: { icon: React.ReactNode; label: string; trailing?: boolean }) {
+    return (
+        <span
+            style={{
+                display: "inline-flex",
+                alignItems: "center",
+                gap: 6,
+                height: 32,
+                padding: "0 12px",
+                borderRadius: 16,
+                border: `1px solid ${C.border}`,
+                background: C.card,
+                ...T.metaMedium,
+                color: C.foreground,
+            }}
+        >
+            {icon}
+            {label}
+            {trailing && <ChevronDown size={11} color={C.foreground} strokeWidth={2.6} />}
+        </span>
+    )
+}
+
+/** `PlanCard`: duration + "Leave in", leave → arrive, transfers badge, reminder, then the leg bar. */
+function PlanCard({ plan, index, pressed }: { plan: Plan; index: number; pressed: boolean }) {
+    const legsAt = RESULTS_AT + 0.35 + index * 0.12
     return (
         <motion.div
-            style={{
-                padding: "22px 26px",
-                borderRadius: 26,
-                background: best ? "linear-gradient(135deg, rgba(255,47,109,0.16), rgba(255,154,46,0.08))" : "var(--card)",
-                border: best ? "2px solid rgba(255,47,109,0.6)" : "2px solid transparent",
-            }}
-            animate={pressed ? { scale: [1, 0.97, 1.02, 1] } : { scale: 1 }}
-            transition={{ duration: 0.5, ease }}
+            style={{ borderRadius: 12, border: `0.5px solid ${C.border}`, background: C.card, padding: 14, display: "flex", flexDirection: "column", gap: 10 }}
+            animate={pressed ? { opacity: [1, 0.75, 1], scale: [1, 0.98, 1] } : { opacity: 1, scale: 1 }}
+            transition={{ duration: 0.45, ease }}
         >
-            <div style={{ display: "flex", alignItems: "baseline", gap: 16 }}>
-                <span style={{ fontSize: 34, fontWeight: 800, letterSpacing: "-0.03em" }}>
-                    {option.depart} → {option.arrive}
-                </span>
-                <span style={{ fontSize: 22, color: "var(--muted)" }}>{option.total} min</span>
-                <span style={{ flex: 1 }} />
-                {best ? (
-                    <motion.span
-                        className="chip"
-                        style={{ background: "var(--pink)", color: "#fff", fontSize: 18, padding: "8px 16px" }}
-                        initial={{ scale: 0 }}
-                        animate={{ scale: 1 }}
-                        transition={{ ...spring, stiffness: 500, damping: 14, delay: legDelay + 0.8 }}
-                    >
-                        Fastest · {option.note}
-                    </motion.span>
-                ) : (
-                    <span style={{ fontSize: 18, color: "var(--muted)" }}>{option.note}</span>
-                )}
+            <div style={{ display: "flex", alignItems: "flex-start", gap: 8 }}>
+                <div style={{ flex: 1, display: "flex", flexDirection: "column", gap: 3 }}>
+                    <div style={{ display: "flex", alignItems: "baseline", gap: 8 }}>
+                        <span style={{ ...T.number, fontSize: 19, color: C.foreground }}>{plan.total}</span>
+                        <span style={{ ...T.metaMedium, color: C.live }}>{plan.leaveIn}</span>
+                    </div>
+                    <div style={{ display: "flex", alignItems: "center", gap: 4, ...T.meta, color: C.mutedForeground }}>
+                        Leave {plan.leave} <ArrowRight size={10} color={C.mutedForeground} strokeWidth={2.6} /> arrive {plan.arrive}
+                    </div>
+                </div>
+                <Badge text={plan.transfers === 0 ? "Direct" : `${plan.transfers} transfer`} variant={plan.transfers === 0 ? "default" : "secondary"} />
+                <div style={{ width: 30, height: 26, display: "grid", placeItems: "center" }}>
+                    <AlarmClock size={16} color={C.mutedForeground} />
+                </div>
             </div>
-            <div style={{ display: "flex", gap: 6, marginTop: 16, height: 42 }}>
-                {option.legs.map((leg, j) => (
-                    <motion.div
-                        key={j}
-                        style={{
-                            flex: leg.mins,
-                            minWidth: 58,
-                            borderRadius: 12,
-                            originX: 0,
-                            display: "flex",
-                            alignItems: "center",
-                            gap: 6,
-                            padding: "0 12px",
-                            fontSize: 17,
-                            fontWeight: 700,
-                            whiteSpace: "nowrap",
-                            overflow: "hidden",
-                            color: leg.kind === "walk" ? "var(--muted)" : "#0b0b10",
-                            background:
-                                leg.kind === "walk"
-                                    ? "repeating-linear-gradient(90deg, #2a3d33 0 8px, transparent 8px 14px)"
-                                    : leg.color,
-                        }}
-                        initial={{ scaleX: 0, opacity: 0 }}
-                        animate={{ scaleX: 1, opacity: 1 }}
-                        transition={{ duration: 0.6, ease, delay: legDelay + j * 0.12 }}
-                    >
-                        {leg.kind === "walk" ? (
-                            <WalkIcon size={20} color="var(--muted)" />
-                        ) : (
-                            <TrainIcon size={20} color="#0b0b10" />
-                        )}
-                        {leg.label ?? `${leg.mins}`}
-                        {leg.kind !== "walk" && <span style={{ opacity: 0.6, fontWeight: 600 }}>{leg.mins} min</span>}
-                    </motion.div>
-                ))}
-            </div>
+            <motion.div style={{ originX: 0 }} initial={{ scaleX: 0 }} animate={{ scaleX: 1 }} transition={{ duration: 0.6, ease, delay: legsAt }}>
+                <LegBar legs={plan.legs} />
+            </motion.div>
         </motion.div>
     )
 }

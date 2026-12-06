@@ -288,8 +288,10 @@ for (const n of [4, 7, 10, 13]) crash(at(n))
 // Scene sound effects, all taken from the scenes' own delays
 for (let i = 0; i < 5; i++) tick(S.departures + D + 0.7 + i * 0.09 + 0.08, 0.5, 0.6, 2600)
 for (let s = 1; s < 5; s++) tick(S.departures + D + s, 0.25, 0.5, 4200) // the countdown's seconds
-pop(S.departures + D + 2.7, 76, 0.9, 0.5) // "+2 late"
-pop(S.departures + D + 2.75, 71, 0.7, 0.5)
+tick(S.departures + D + 2.0, 0.6, 0.5, 2400) // countdown flips to 1 min
+pop(S.departures + D + 3.0, 76, 0.9, 0.5) // "Now platform 3"
+pop(S.departures + D + 3.05, 71, 0.7, 0.5)
+pop(S.departures + D + 3.8, 88, 0.8, 0.5) // "Now", at the stop
 for (let i = 0; i < 8; i++) pop(S.map + D + 1.1 + i * 0.05, 84 + (i % 4) * 3, 0.45, -0.5 + i * 0.05)
 pop(S.map + D + 2.1, 88, 0.8, -0.1) // callout card
 for (let i = 0; i < "Eden Park".length; i++) tick(S.planner + D + 0.9 + i * 0.07 + 0.02, 0.6, 0.2, 3000 + (i % 3) * 400)
@@ -298,7 +300,8 @@ pop(S.planner + D + 2.8, 91, 0.7, 0.4) // "Fastest" chip
 tick(S.planner + D + 3.9, 1, 0.4, 1400) // the tap
 pop(S.planner + D + 3.95, 79, 0.6, 0.4)
 whoosh(S.lock + D + 0.1, 0.8, { gain: 0.35, from: 0.5, to: 0.5, lo: 200, hi: 1800 }) // phone rises
-whoosh(S.lock + D + 0.6, 0.6, { gain: 0.2, from: 0.5, to: 0.5, lo: 500, hi: 3000 })
+whoosh(S.lock + D + 0.5, 0.6, { gain: 0.2, from: 0.5, to: 0.5, lo: 500, hi: 3000 })
+for (const t of [1.4, 2.2, 3.0]) tick(S.lock + D + t, 0.5, 0.5, 2800) // stops away counting down
 ;[88, 84, 91].forEach((m, i) => bell(S.lock + D + 3.1 + i * 0.11, m, 0.9, 0.5)) // notification chime
 
 // Regions, bars 16-17: one hit per region, climbing, then a roll into the outro

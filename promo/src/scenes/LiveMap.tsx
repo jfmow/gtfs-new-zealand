@@ -1,33 +1,49 @@
 import { motion } from "motion/react"
+import { ListFilter, LocateFixed, Rss, Settings } from "lucide-react"
 import type { SceneProps } from "../App"
 import { D } from "../timeline"
-import { ease, FadeUp, LiveDot, Phone, RevealLines, spring, StatusBar, TrainIcon } from "../ui"
+import { ease, FadeUp, LiveDot, Phone, RevealLines, spring, StatusBar } from "../ui"
+import { C, GlassButton, RouteBadge, StopMarker, T, TabBar, VehicleTag, font, type RouteName } from "../app-ui"
 
-// Phone screen is 394 × 854; paths are in those pixels.
-const LINES = [
-    { color: "var(--pink)", d: "M -20 560 C 70 540, 120 470, 197 430 S 300 330, 420 300" },
-    { color: "var(--cyan)", d: "M 150 880 C 160 740, 160 560, 197 430 S 250 210, 250 -30" },
-    { color: "var(--orange)", d: "M -20 240 C 70 270, 140 360, 197 430 S 280 590, 420 660" },
-    { color: "#b392ff", d: "M 420 470 C 330 500, 300 620, 250 700 S 120 800, 60 880" },
+// The Map tab in Vehicles mode over a dark Apple Maps-style base. The phone
+// screen is 394 × 854; paths are in those pixels.
+const RAIL = [
+    "M -20 560 C 70 540, 120 470, 197 430 S 300 330, 420 300",
+    "M 150 880 C 160 740, 160 560, 197 430 S 250 210, 250 -30",
+    "M -20 240 C 70 270, 140 360, 197 430 S 280 590, 420 660",
+    "M 420 470 C 330 500, 300 620, 250 700 S 120 800, 60 880",
 ]
-
+const ROADS = [
+    "M -20 120 L 420 200",
+    "M 60 -20 L 120 880",
+    "M -20 380 C 120 360, 260 400, 420 380",
+    "M 330 -20 C 300 200, 360 500, 300 880",
+    "M -20 690 L 420 760",
+]
+const SUBURBS = [
+    { name: "PARNELL", x: 268, y: 170 },
+    { name: "GRAFTON", x: 70, y: 330 },
+    { name: "NEWMARKET", x: 238, y: 520 },
+    { name: "EPSOM", x: 70, y: 650 },
+]
 const STATIONS = [
     [197, 430],
     [95, 528],
     [320, 335],
-    [168, 640],
     [232, 230],
-    [96, 300],
     [300, 590],
-    [262, 712],
 ]
 
-const TRAINS = [
-    { line: 0, dur: 7, from: 0.08 },
-    { line: 0, dur: 7, from: 0.62 },
-    { line: 1, dur: 8, from: 0.22 },
-    { line: 2, dur: 7.5, from: 0.4 },
-    { line: 3, dur: 6.5, from: 0.1 },
+type Vehicle = { name: RouteName; mode: "train" | "bus"; path: string; from: number; speed: number }
+const VEHICLES: Vehicle[] = [
+    { name: "EAST", mode: "train", path: RAIL[0], from: 0.1, speed: 0.12 },
+    { name: "EAST", mode: "train", path: RAIL[0], from: 0.62, speed: 0.1 },
+    { name: "WEST", mode: "train", path: RAIL[1], from: 0.25, speed: 0.11 },
+    { name: "STH", mode: "train", path: RAIL[2], from: 0.4, speed: 0.11 },
+    { name: "ONE", mode: "train", path: RAIL[3], from: 0.12, speed: 0.12 },
+    { name: "25B", mode: "bus", path: ROADS[3], from: 0.2, speed: 0.06 },
+    { name: "70", mode: "bus", path: ROADS[2], from: 0.15, speed: 0.07 },
+    { name: "25L", mode: "bus", path: ROADS[1], from: 0.5, speed: 0.05 },
 ]
 
 export function LiveMap(_: SceneProps) {
@@ -39,40 +55,45 @@ export function LiveMap(_: SceneProps) {
                 animate={{ scale: 1, opacity: 1, rotate: 0 }}
                 transition={{ ...spring, stiffness: 120, damping: 18, delay: D }}
             >
-                <Phone screen="#0b1712">
+                <Phone screen="#1d2125">
                     <MapScreen />
                     <StatusBar />
                 </Phone>
             </motion.div>
 
-            {/* A callout card that pops out of the phone */}
+            {/* The vehicle's next stop, as its board row */}
             <motion.div
                 style={{
                     position: "absolute",
                     left: 560,
                     top: 330,
-                    padding: "18px 22px",
-                    borderRadius: 22,
-                    background: "rgba(17,30,23,0.92)",
-                    border: "1.5px solid var(--line)",
+                    width: 430,
+                    zIndex: 10,
+                    borderRadius: 16,
+                    background: C.card,
+                    border: `1px solid ${C.border}`,
                     boxShadow: "0 30px 60px rgba(0,0,0,0.5)",
-                    display: "flex",
-                    gap: 16,
-                    alignItems: "center",
-                    backdropFilter: "blur(10px)",
+                    overflow: "hidden",
                 }}
                 initial={{ opacity: 0, scale: 0.6, x: -80 }}
                 animate={{ opacity: 1, scale: 1, x: 0 }}
                 transition={{ ...spring, delay: D + 2.1 }}
             >
-                <div style={{ width: 52, height: 52, borderRadius: 16, background: "var(--pink)", display: "grid", placeItems: "center" }}>
-                    <TrainIcon size={28} color="#0b0b10" />
-                </div>
-                <div>
-                    <div style={{ fontSize: 22, fontWeight: 700 }}>Eastern Line · to Manukau</div>
-                    <div style={{ fontSize: 17, color: "var(--muted)", display: "flex", gap: 8, alignItems: "center", marginTop: 4 }}>
-                        <LiveDot size={8} /> 42 km/h · Panmure in 2 min
+                <div style={{ ...T.cardTitle, color: C.foreground, padding: "12px 14px 8px" }}>Panmure</div>
+                <div style={{ display: "flex", alignItems: "center", gap: 12, padding: "10px 14px 12px", borderTop: `1px solid ${C.border}` }}>
+                    <div style={{ minWidth: 44 }}>
+                        <RouteBadge name="EAST" />
                     </div>
+                    <div style={{ flex: 1 }}>
+                        <div style={{ ...T.bodyMedium, color: C.foreground }}>Manukau</div>
+                        <div style={{ ...T.meta, color: C.mutedForeground, display: "flex", gap: 10, whiteSpace: "nowrap" }}>
+                            <span>2 stops away</span>
+                            <span>6 cars</span>
+                            <span>Seats free</span>
+                        </div>
+                    </div>
+                    <Rss size={11} color={C.live} strokeWidth={2.6} />
+                    <span style={{ ...T.minutes, color: C.live }}>4 min</span>
                 </div>
             </motion.div>
 
@@ -98,22 +119,12 @@ function MapScreen() {
     return (
         <div style={{ position: "absolute", inset: 0 }}>
             <svg width={394} height={854} style={{ position: "absolute", inset: 0 }}>
-                {/* Harbour */}
-                <motion.path
-                    d="M 230 0 C 260 90, 330 120, 394 110 L 394 0 Z"
-                    fill="#0c2a33"
-                    initial={{ opacity: 0 }}
-                    animate={{ opacity: 1 }}
-                    transition={{ delay: D + 0.2, duration: 0.8 }}
-                />
-                <motion.path
-                    d="M 0 700 C 60 690, 90 760, 70 854 L 0 854 Z"
-                    fill="#0c2a33"
-                    initial={{ opacity: 0 }}
-                    animate={{ opacity: 1 }}
-                    transition={{ delay: D + 0.2, duration: 0.8 }}
-                />
-                {/* Street grid */}
+                {/* Harbour and a park */}
+                <path d="M 230 0 C 260 90, 330 120, 394 110 L 394 0 Z" fill="#1c2a39" />
+                <path d="M 0 700 C 60 690, 90 760, 70 854 L 0 854 Z" fill="#1c2a39" />
+                <path d="M 150 600 C 190 580, 230 610, 220 660 C 200 700, 150 690, 140 650 Z" fill="#1f2d24" />
+                <path d="M 20 420 C 50 400, 90 410, 85 450 C 70 480, 30 470, 20 450 Z" fill="#1f2d24" />
+                {/* Streets */}
                 {Array.from({ length: 14 }).map((_, i) => (
                     <motion.line
                         key={`h${i}`}
@@ -121,8 +132,8 @@ function MapScreen() {
                         x2={414}
                         y1={i * 64 + 20}
                         y2={i * 64 - 20}
-                        stroke="#1a2c23"
-                        strokeWidth={i % 3 ? 1.5 : 4}
+                        stroke="#2b3035"
+                        strokeWidth={2}
                         initial={{ pathLength: 0 }}
                         animate={{ pathLength: 1 }}
                         transition={{ duration: 0.9, ease, delay: D + 0.2 + i * 0.025 }}
@@ -135,117 +146,154 @@ function MapScreen() {
                         x2={i * 58 - 30}
                         y1={-20}
                         y2={874}
-                        stroke="#1a2c23"
-                        strokeWidth={i % 3 ? 1.5 : 4}
+                        stroke="#2b3035"
+                        strokeWidth={2}
                         initial={{ pathLength: 0 }}
                         animate={{ pathLength: 1 }}
                         transition={{ duration: 0.9, ease, delay: D + 0.25 + i * 0.03 }}
                     />
                 ))}
-                {LINES.map((l, i) => (
-                    <g key={i}>
+                {ROADS.map((d, i) => (
+                    <motion.path
+                        key={d}
+                        d={d}
+                        stroke="#41464d"
+                        strokeWidth={6}
+                        fill="none"
+                        strokeLinecap="round"
+                        initial={{ pathLength: 0 }}
+                        animate={{ pathLength: 1 }}
+                        transition={{ duration: 1, ease, delay: D + 0.3 + i * 0.06 }}
+                    />
+                ))}
+                {/* Rail, drawn the way the base map draws it: grey with ties */}
+                {RAIL.map((d, i) => (
+                    <g key={d}>
                         <motion.path
-                            d={l.d}
-                            stroke={l.color}
-                            strokeOpacity={0.25}
-                            strokeWidth={16}
+                            d={d}
+                            stroke="#5b6168"
+                            strokeWidth={3}
                             fill="none"
-                            strokeLinecap="round"
                             initial={{ pathLength: 0 }}
                             animate={{ pathLength: 1 }}
-                            transition={{ duration: 1.2, ease, delay: D + 0.5 + i * 0.12 }}
+                            transition={{ duration: 1.1, ease, delay: D + 0.5 + i * 0.1 }}
                         />
                         <motion.path
-                            d={l.d}
-                            stroke={l.color}
-                            strokeWidth={6}
+                            d={d}
+                            stroke="#5b6168"
+                            strokeWidth={7}
+                            strokeDasharray="1.5 7"
                             fill="none"
-                            strokeLinecap="round"
-                            initial={{ pathLength: 0 }}
-                            animate={{ pathLength: 1 }}
-                            transition={{ duration: 1.2, ease, delay: D + 0.5 + i * 0.12 }}
+                            initial={{ opacity: 0 }}
+                            animate={{ opacity: 1 }}
+                            transition={{ duration: 0.5, delay: D + 1.3 + i * 0.1 }}
                         />
                     </g>
                 ))}
-                {STATIONS.map(([x, y], i) => (
-                    <motion.circle
-                        key={i}
-                        cx={x}
-                        cy={y}
-                        r={i === 0 ? 11 : 7}
-                        fill="#0b1712"
-                        stroke="#fff"
-                        strokeWidth={3.5}
-                        initial={{ scale: 0 }}
-                        animate={{ scale: 1 }}
-                        transition={{ type: "spring", stiffness: 500, damping: 16, delay: D + 1.1 + i * 0.05 }}
-                    />
+                {SUBURBS.map((s, i) => (
+                    <motion.text
+                        key={s.name}
+                        x={s.x}
+                        y={s.y}
+                        textAnchor="middle"
+                        fill="#8e939a"
+                        style={{ ...font.semibold, fontSize: 10, letterSpacing: "0.12em" }}
+                        initial={{ opacity: 0 }}
+                        animate={{ opacity: 1 }}
+                        transition={{ duration: 0.6, delay: D + 0.8 + i * 0.08 }}
+                    >
+                        {s.name}
+                    </motion.text>
                 ))}
             </svg>
 
-            {/* Trains ride the same paths with CSS offset-path */}
-            {TRAINS.map((t, i) => (
+            {STATIONS.map(([x, y], i) => (
+                <motion.div
+                    key={i}
+                    style={{ position: "absolute", left: x - 17, top: y - 17 }}
+                    initial={{ scale: 0 }}
+                    animate={{ scale: 1 }}
+                    transition={{ type: "spring", stiffness: 500, damping: 16, delay: D + 1.1 + i * 0.05 }}
+                >
+                    <StopMarker />
+                </motion.div>
+            ))}
+
+            {/* Vehicles ride the same paths with CSS offset-path, staying upright */}
+            {VEHICLES.map((v, i) => (
                 <motion.div
                     key={i}
                     style={{
                         position: "absolute",
                         left: 0,
                         top: 0,
-                        width: 40,
-                        height: 22,
-                        marginLeft: -20,
-                        marginTop: -11,
-                        borderRadius: 8,
-                        background: LINES[t.line].color,
-                        border: "3px solid #fff",
-                        boxShadow: "0 4px 14px rgba(0,0,0,0.6)",
-                        offsetPath: `path("${LINES[t.line].d}")`,
-                        offsetRotate: "auto",
+                        offsetPath: `path("${v.path}")`,
+                        offsetRotate: "0deg",
                         offsetAnchor: "center",
+                        zIndex: 2,
                     }}
-                    initial={{ offsetDistance: `${t.from * 100}%`, scale: 0 }}
-                    animate={{ offsetDistance: `${(t.from + 4.8 / t.dur) * 100}%`, scale: 1 }}
+                    initial={{ offsetDistance: `${v.from * 100}%`, scale: 0 }}
+                    animate={{ offsetDistance: `${(v.from + v.speed * 5.5) * 100}%`, scale: 1 }}
                     transition={{
-                        offsetDistance: { duration: 4.8, ease: "linear", delay: D + 0.4 },
-                        scale: { type: "spring", stiffness: 400, damping: 15, delay: D + 1.4 + i * 0.08 },
+                        offsetDistance: { duration: 5.5, ease: "linear", delay: D + 0.4 },
+                        scale: { type: "spring", stiffness: 400, damping: 15, delay: D + 1.4 + i * 0.07 },
                     }}
-                />
+                >
+                    <VehicleTag name={v.name} mode={v.mode} />
+                </motion.div>
             ))}
 
             {/* You are here */}
             <motion.div
-                style={{ position: "absolute", left: 120, top: 455 }}
+                style={{ position: "absolute", left: 112, top: 452, zIndex: 1 }}
                 initial={{ scale: 0 }}
                 animate={{ scale: 1 }}
                 transition={{ ...spring, delay: D + 1.6 }}
             >
-                <LiveDot size={18} color="var(--cyan)" />
+                <div style={{ width: 20, height: 20, borderRadius: 10, background: "#0a84ff", border: "3px solid #fff", boxShadow: "0 0 0 8px rgba(10,132,255,0.2)" }} />
             </motion.div>
 
-            {/* Search pill */}
+            {/* Top bar: Stops / Vehicles, then filter and settings */}
             <motion.div
-                style={{
-                    position: "absolute",
-                    left: 18,
-                    right: 18,
-                    bottom: 34,
-                    height: 64,
-                    borderRadius: 22,
-                    background: "rgba(17,30,23,0.94)",
-                    border: "1.5px solid var(--line)",
-                    display: "flex",
-                    alignItems: "center",
-                    gap: 12,
-                    padding: "0 20px",
-                    fontSize: 19,
-                    color: "var(--muted)",
-                }}
-                initial={{ y: 120 }}
-                animate={{ y: 0 }}
-                transition={{ duration: 0.8, ease, delay: D + 0.9 }}
+                style={{ position: "absolute", top: 62, left: 16, right: 16, display: "flex", justifyContent: "space-between", alignItems: "center", zIndex: 4 }}
+                initial={{ y: -80, opacity: 0 }}
+                animate={{ y: 0, opacity: 1 }}
+                transition={{ duration: 0.7, ease, delay: D + 0.7 }}
             >
-                <span style={{ width: 16, height: 16, borderRadius: 99, border: "3px solid var(--muted)" }} />
-                Where to?
+                <div style={{ display: "flex", padding: 3, borderRadius: 22, background: C.card + "EE", border: `0.5px solid ${C.border}` }}>
+                    {["Stops", "Vehicles"].map((m) => (
+                        <div
+                            key={m}
+                            style={{
+                                ...font.medium,
+                                fontSize: 14,
+                                padding: "9px 16px",
+                                borderRadius: 19,
+                                background: m === "Vehicles" ? C.primary : "transparent",
+                                color: m === "Vehicles" ? C.primaryForeground : C.foreground,
+                            }}
+                        >
+                            {m}
+                        </div>
+                    ))}
+                </div>
+                <div style={{ display: "flex", gap: 12 }}>
+                    <GlassButton icon={ListFilter} size={40} />
+                    <GlassButton icon={Settings} size={40} />
+                </div>
+            </motion.div>
+
+            <motion.div
+                style={{ position: "absolute", right: 16, bottom: 104, zIndex: 4 }}
+                initial={{ scale: 0 }}
+                animate={{ scale: 1 }}
+                transition={{ ...spring, delay: D + 1 }}
+            >
+                <GlassButton icon={LocateFixed} size={44} />
+            </motion.div>
+
+            <motion.div initial={{ y: 120 }} animate={{ y: 0 }} transition={{ duration: 0.8, ease, delay: D + 0.8 }}>
+                <TabBar selected="Map" />
             </motion.div>
         </div>
     )
