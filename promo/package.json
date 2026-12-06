@@ -4,9 +4,10 @@
   "version": "1.0.0",
   "type": "module",
   "scripts": {
-    "dev": "vite",
-    "build": "vite build",
-    "render": "vite build && node render.mjs"
+    "audio": "node audio/synth.mjs",
+    "dev": "npm run audio && vite",
+    "build": "npm run audio && vite build",
+    "render": "npm run build && node render.mjs"
   },
   "dependencies": {
     "motion": "^15.0.1",

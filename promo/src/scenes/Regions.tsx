@@ -11,12 +11,13 @@ const REGIONS = [
     { name: "Queensland", by: "South East · TransLink", color: "var(--green)" },
 ]
 
-const STEP = 0.46
+// One region per beat: each starts sliding a little early so it lands on the beat.
+const STEP = 0.5
 
 export function Regions({ local }: SceneProps) {
     const step = useStep(
         local,
-        REGIONS.map((_, i) => D + 0.35 + i * STEP),
+        REGIONS.map((_, i) => D + 0.2 + i * STEP),
     )
     const settled = step === REGIONS.length - 1
     const current = REGIONS[Math.max(0, step)]

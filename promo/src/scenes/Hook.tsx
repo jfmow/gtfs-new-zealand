@@ -39,7 +39,7 @@ export function Hook(_: SceneProps) {
                         style={{ display: "inline-block", paddingRight: 10 }}
                         initial={{ opacity: 0, scale: 0.6 }}
                         animate={{ opacity: 1, scale: 1 }}
-                        transition={{ duration: 0.01, delay: D + 1.62 }}
+                        transition={{ duration: 0.01, delay: D + 1.95 }}
                     >
                         again.
                     </motion.span>
@@ -66,7 +66,7 @@ function SideTrain() {
             }}
             initial={{ x: 2000 }}
             animate={{ x: -2300 }}
-            transition={{ duration: 1.25, delay: D + 1.05, ease: [0.45, 0, 0.55, 1] }}
+            transition={{ duration: 1.25, delay: D + 1.35, ease: [0.45, 0, 0.55, 1] }}
         >
             {/* The nose leads, so the cab sits first on the left */}
             {cars.map((i) => (

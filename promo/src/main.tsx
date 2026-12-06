@@ -1,5 +1,6 @@
 import { flushSync } from "react-dom"
 import { createRoot } from "react-dom/client"
+import { useRef, useState } from "react"
 import { MotionGlobalConfig, processFrame } from "motion/react"
 import { App } from "./App"
 import { TOTAL } from "./timeline"
@@ -30,5 +31,29 @@ if (render) {
         },
     })
 } else {
-    root.render(<App loop />)
+    root.render(<Preview />)
+}
+
+/**
+ * Browsers only play sound after a click, so the preview loops silently until
+ * "Play with sound" restarts the picture and the soundtrack together.
+ */
+function Preview() {
+    const [run, setRun] = useState(0)
+    const audio = useRef<HTMLAudioElement>(null)
+    const start = () => {
+        const a = audio.current!
+        a.currentTime = 0
+        void a.play()
+        setRun((r) => r + 1)
+    }
+    return (
+        <>
+            <App key={run} loop />
+            <audio ref={audio} src="./soundtrack.wav" loop preload="auto" />
+            <button className="play" onClick={start}>
+                {run ? "↻ Restart" : "▶ Play with sound"}
+            </button>
+        </>
+    )
 }

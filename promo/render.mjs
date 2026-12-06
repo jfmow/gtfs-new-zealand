@@ -1,7 +1,7 @@
 // Renders the built promo (dist/) to out/transit-promo.mp4, one frame at a time.
 // Usage: npm run render  [-- --fps 60] [-- --frames 1,90,200 to dump stills instead]
 import { spawn } from "node:child_process"
-import { mkdirSync } from "node:fs"
+import { existsSync, mkdirSync } from "node:fs"
 import { preview } from "vite"
 import { chromium } from "playwright"
 
@@ -42,9 +42,14 @@ if (stills) {
         console.log("still", target)
     }
 } else {
+    // The soundtrack comes from `npm run audio`; without it the video is silent.
+    const audio = existsSync("public/soundtrack.wav")
+        ? ["-i", "public/soundtrack.wav", "-map", "0:v", "-map", "1:a", "-c:a", "aac", "-b:a", "256k", "-shortest"]
+        : (console.warn("no public/soundtrack.wav: rendering without sound"), [])
     const ffmpeg = spawn(
         "ffmpeg",
         ["-y", "-loglevel", "error", "-f", "image2pipe", "-framerate", String(fps), "-c:v", "mjpeg", "-i", "-",
+         ...audio,
          "-c:v", "libx264", "-preset", "slow", "-crf", "18", "-pix_fmt", "yuv420p", "-movflags", "+faststart",
          "out/transit-promo.mp4"],
         { stdio: ["pipe", "inherit", "inherit"] },

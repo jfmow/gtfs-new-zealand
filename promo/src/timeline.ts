@@ -1,13 +1,17 @@
-/** Scene lengths in seconds, in playback order. */
+/**
+ * Scene lengths in seconds, in playback order. Each is a whole number of
+ * 2-second bars at 120 BPM, so every cut (0.45 s into a scene, when the wipe
+ * covers the frame) lands on a downbeat of the soundtrack.
+ */
 export const SCENES = [
-    { id: "intro", dur: 3.6 },
-    { id: "hook", dur: 3.4 },
-    { id: "departures", dur: 5.6 },
-    { id: "map", dur: 5.4 },
-    { id: "planner", dur: 5.6 },
-    { id: "lock", dur: 5.4 },
-    { id: "regions", dur: 3.8 },
-    { id: "outro", dur: 4.6 },
+    { id: "intro", dur: 4 },
+    { id: "hook", dur: 4 },
+    { id: "departures", dur: 6 },
+    { id: "map", dur: 6 },
+    { id: "planner", dur: 6 },
+    { id: "lock", dur: 6 },
+    { id: "regions", dur: 4 },
+    { id: "outro", dur: 4 },
 ] as const
 
 export type SceneId = (typeof SCENES)[number]["id"]
@@ -21,3 +25,8 @@ export const TOTAL = STARTS[STARTS.length - 1] + SCENES[SCENES.length - 1].dur
 
 /** Content of every scene after the first waits for the wipe to cover the cut. */
 export const D = 0.5
+
+/** Tempo of the soundtrack. Its first downbeat is the first cut point, 0.45 s in. */
+export const BPM = 120
+export const BEAT = 60 / BPM
+export const CUT = 0.45
