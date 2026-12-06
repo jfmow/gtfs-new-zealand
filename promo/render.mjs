@@ -19,6 +19,7 @@ const page = await browser.newPage({ viewport: { width: 1920, height: 1080 }, de
 page.on("pageerror", (e) => console.error("page error:", e.message))
 await page.goto("http://localhost:4179/?render")
 await page.waitForFunction(() => "__frame" in window)
+await page.evaluate(() => window.__fontsReady)
 await page.evaluate(() => document.fonts.ready)
 await page.waitForFunction(() => [...document.images].every((i) => i.complete))
 

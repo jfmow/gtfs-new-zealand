@@ -156,6 +156,7 @@ export function Phone({
 }) {
     return (
         <div
+            data-audit="phone"
             style={{
                 width: 420,
                 height: 880,
@@ -175,6 +176,7 @@ export function Phone({
                     borderRadius: 58,
                     overflow: "hidden",
                     background: screen,
+                    fontFamily: "var(--font)",
                 }}
             >
                 {children}

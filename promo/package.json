@@ -7,9 +7,11 @@
     "audio": "node audio/synth.mjs",
     "dev": "npm run audio && vite",
     "build": "npm run audio && vite build",
-    "render": "npm run build && node render.mjs"
+    "render": "npm run build && node render.mjs",
+    "audit": "npm run build && node audit.mjs --min 0.25"
   },
   "dependencies": {
+    "@fontsource/bebas-neue": "^5.3.1",
     "lucide-react": "^1.88.0",
     "motion": "^15.0.1",
     "react": "^19.3.1",

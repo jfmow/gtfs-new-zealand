@@ -28,7 +28,7 @@ export function Regions({ local }: SceneProps) {
                 Wherever you ride
             </FadeUp>
 
-            <div style={{ position: "relative", height: 240, width: 1800, overflow: "hidden" }}>
+            <div style={{ position: "relative", height: 300, width: 1800, overflow: "hidden" }}>
                 <AnimatePresence initial={false}>
                     {step >= 0 && (
                         <motion.div
@@ -38,15 +38,15 @@ export function Regions({ local }: SceneProps) {
                                 inset: 0,
                                 display: "grid",
                                 placeItems: "center",
-                                fontSize: 220,
-                                fontWeight: 800,
-                                letterSpacing: "-0.06em",
+                                fontSize: 300,
+                                fontWeight: 400,
+                                letterSpacing: "0.02em",
                                 lineHeight: 1,
                                 color: current.color,
                             }}
-                            initial={{ y: 240 }}
+                            initial={{ y: 300 }}
                             animate={{ y: 0 }}
-                            exit={{ y: -240 }}
+                            exit={{ y: -300 }}
                             transition={{ duration: 0.38, ease: [0.7, 0, 0.2, 1] }}
                         >
                             {current.name}
@@ -93,7 +93,7 @@ export function Regions({ local }: SceneProps) {
                 {settled && (
                     <motion.div
                         className="sub"
-                        style={{ position: "absolute", top: 880, fontSize: 26 }}
+                        style={{ position: "absolute", top: 880, fontSize: 40 }}
                         initial={{ opacity: 0, y: 10 }}
                         animate={{ opacity: 1, y: 0 }}
                         transition={{ duration: 0.5, ease, delay: 0.3 }}

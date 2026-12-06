@@ -42,17 +42,18 @@ export function Intro(_: SceneProps) {
                 <motion.div
                     style={{ overflow: "hidden", display: "flex", alignItems: "center" }}
                     initial={{ width: 0 }}
-                    animate={{ width: 560 }}
+                    animate={{ width: "auto" }}
                     transition={{ duration: 0.9, ease, delay: 1.3 }}
                 >
-                    <div style={{ display: "flex", paddingLeft: 40 }}>
+                    <div style={{ display: "flex", paddingLeft: 44, paddingRight: 8 }}>
                         {WORD.map((c, i) => (
                             <motion.span
                                 key={i}
                                 style={{
-                                    fontSize: 172,
-                                    fontWeight: 800,
-                                    letterSpacing: "-0.055em",
+                                    fontSize: 250,
+                                    fontWeight: 400,
+                                    letterSpacing: "0.02em",
+                                    lineHeight: 1,
                                     display: "inline-block",
                                 }}
                                 initial={{ y: 120, opacity: 0 }}
@@ -68,12 +69,12 @@ export function Intro(_: SceneProps) {
 
             <motion.div
                 className="sub"
-                style={{ position: "absolute", top: 760, fontSize: 38, color: "var(--fg)", opacity: 0.8 }}
+                style={{ position: "absolute", top: 760, fontSize: 56, letterSpacing: "0.06em", color: "var(--fg)", opacity: 0.8 }}
                 initial={{ opacity: 0, y: 20, filter: "blur(8px)" }}
                 animate={{ opacity: 0.85, y: 0, filter: "blur(0px)" }}
                 transition={{ duration: 0.8, ease, delay: 2.2 }}
             >
-                Every train. Every stop. <span className="grad-text" style={{ fontWeight: 600 }}>Live.</span>
+                Every train. Every stop. <span className="grad-text">Live.</span>
             </motion.div>
         </div>
     )

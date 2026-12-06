@@ -8,17 +8,18 @@ import { C, GlassButton, RouteBadge, StopMarker, T, TabBar, VehicleTag, font, ty
 // The Map tab in Vehicles mode over a dark Apple Maps-style base. The phone
 // screen is 394 × 854; paths are in those pixels.
 const RAIL = [
-    "M -20 560 C 70 540, 120 470, 197 430 S 300 330, 420 300",
-    "M 150 880 C 160 740, 160 560, 197 430 S 250 210, 250 -30",
-    "M -20 240 C 70 270, 140 360, 197 430 S 280 590, 420 660",
-    "M 420 470 C 330 500, 300 620, 250 700 S 120 800, 60 880",
+    // Every line runs well past the screen, so trains drive fully out of view.
+    "M -100 575 C 70 540, 120 470, 197 430 S 300 330, 490 280",
+    "M 145 950 C 160 740, 160 560, 197 430 S 250 210, 255 -100",
+    "M -100 215 C 70 270, 140 360, 197 430 S 280 590, 490 690",
+    "M 490 450 C 330 500, 300 620, 250 700 S 120 800, 30 940",
 ]
 const ROADS = [
-    "M -20 120 L 420 200",
-    "M 60 -20 L 120 880",
-    "M -20 380 C 120 360, 260 400, 420 380",
-    "M 330 -20 C 300 200, 360 500, 300 880",
-    "M -20 690 L 420 760",
+    "M -100 105 L 490 215",
+    "M 55 -100 L 125 950",
+    "M -100 385 C 120 360, 260 400, 490 375",
+    "M 335 -100 C 300 200, 360 500, 295 950",
+    "M -100 675 L 490 770",
 ]
 const SUBURBS = [
     { name: "PARNELL", x: 268, y: 170 },
@@ -50,7 +51,7 @@ export function LiveMap(_: SceneProps) {
     return (
         <div className="layer">
             <motion.div
-                style={{ position: "absolute", left: 230, top: 100 }}
+                style={{ position: "absolute", left: 140, top: 100 }}
                 initial={{ scale: 0.7, opacity: 0, rotate: -6 }}
                 animate={{ scale: 1, opacity: 1, rotate: 0 }}
                 transition={{ ...spring, stiffness: 120, damping: 18, delay: D }}
@@ -65,7 +66,7 @@ export function LiveMap(_: SceneProps) {
             <motion.div
                 style={{
                     position: "absolute",
-                    left: 560,
+                    left: 610,
                     top: 330,
                     width: 430,
                     zIndex: 10,
@@ -97,7 +98,7 @@ export function LiveMap(_: SceneProps) {
                 </div>
             </motion.div>
 
-            <div style={{ position: "absolute", left: 1000, top: 330, width: 800 }}>
+            <div style={{ position: "absolute", left: 1110, top: 330, width: 740 }}>
                 <FadeUp delay={D + 0.2} className="eyebrow">
                     <LiveDot /> Live map
                 </FadeUp>
@@ -233,7 +234,7 @@ function MapScreen() {
                         zIndex: 2,
                     }}
                     initial={{ offsetDistance: `${v.from * 100}%`, scale: 0 }}
-                    animate={{ offsetDistance: `${(v.from + v.speed * 5.5) * 100}%`, scale: 1 }}
+                    animate={{ offsetDistance: `${Math.min(1, v.from + v.speed * 5.5) * 100}%`, scale: 1 }}
                     transition={{
                         offsetDistance: { duration: 5.5, ease: "linear", delay: D + 0.4 },
                         scale: { type: "spring", stiffness: 400, damping: 15, delay: D + 1.4 + i * 0.07 },

@@ -1,57 +1,84 @@
-import { motion } from "motion/react"
+import { useEffect } from "react"
+import { animate, motion, useMotionValue, useTransform, type MotionValue } from "motion/react"
 import type { SceneProps } from "../App"
 import { D } from "../timeline"
 import { ease } from "../ui"
 
 const WORDS = ["Never", "miss", "your", "train"]
 
+const CAR = 460
+const GAP = 14
+/** Width of the four cars, nose to tail. */
+const CARS = CAR * 4 + GAP * 3
+/** The streaks trail this far behind the last car. */
+const STREAKS = 900
+const TRAIN_START = 2000 // fully off the right edge
+const TRAIN_END = -(CARS + GAP + STREAKS + 100) // fully off the left edge, streaks too
+
 export function Hook(_: SceneProps) {
+    const x = useMotionValue(TRAIN_START)
+    useEffect(() => {
+        const run = animate(x, TRAIN_END, { duration: 1.4, delay: D + 1.3, ease: [0.45, 0, 0.55, 1] })
+        return () => run.stop()
+    }, [x])
+    // "again." shows only where the last car has already passed.
+    const clip = useTransform(x, (v) => `inset(0 0 0 ${Math.max(0, v + CARS)}px)`)
+
     return (
-        <div className="layer" style={{ display: "grid", placeItems: "center" }}>
-            <div
-                style={{
-                    display: "flex",
-                    flexWrap: "wrap",
-                    justifyContent: "center",
-                    gap: "0 44px",
-                    width: 1500,
-                    fontSize: 200,
-                    fontWeight: 800,
-                    letterSpacing: "-0.055em",
-                    lineHeight: 1.02,
-                }}
-            >
-                {WORDS.map((w, i) => (
-                    <span className="mask" key={w}>
-                        <motion.span
-                            style={{ display: "inline-block" }}
-                            initial={{ y: "105%", rotate: 6 }}
-                            animate={{ y: "0%", rotate: 0 }}
-                            transition={{ duration: 0.7, ease, delay: D + i * 0.12 }}
-                        >
-                            {w}
-                        </motion.span>
-                    </span>
-                ))}
-                <span className="mask">
+        <div className="layer">
+            <div className="layer" style={{ display: "grid", placeItems: "center" }}>
+                <Words show="lead" />
+            </div>
+            <motion.div className="layer" style={{ display: "grid", placeItems: "center", clipPath: clip }}>
+                <Words show="again" />
+            </motion.div>
+            <SideTrain x={x} />
+        </div>
+    )
+}
+
+/**
+ * The line, laid out the same way twice: once with the words that rise in,
+ * once with only "again.", which the train uncovers.
+ */
+function Words({ show }: { show: "lead" | "again" }) {
+    return (
+        <div
+            style={{
+                display: "flex",
+                flexWrap: "wrap",
+                justifyContent: "center",
+                gap: "0 48px",
+                width: 1600,
+                fontSize: 290,
+                fontWeight: 400,
+                letterSpacing: "0.01em",
+                lineHeight: 0.92,
+            }}
+        >
+            {WORDS.map((w, i) => (
+                <span className="mask" key={w} style={{ visibility: show === "lead" ? "visible" : "hidden" }}>
                     <motion.span
-                        className="grad-text"
-                        style={{ display: "inline-block", paddingRight: 10 }}
-                        initial={{ opacity: 0, scale: 0.6 }}
-                        animate={{ opacity: 1, scale: 1 }}
-                        transition={{ duration: 0.01, delay: D + 1.95 }}
+                        style={{ display: "inline-block" }}
+                        initial={show === "lead" ? { y: "105%", rotate: 6 } : false}
+                        animate={{ y: "0%", rotate: 0 }}
+                        transition={{ duration: 0.7, ease, delay: D + i * 0.12 }}
                     >
-                        again.
+                        {w}
                     </motion.span>
                 </span>
-            </div>
-            <SideTrain />
+            ))}
+            <span className="mask" style={{ visibility: show === "again" ? "visible" : "hidden" }}>
+                <span className="grad-text" style={{ display: "inline-block", paddingRight: 10 }}>
+                    again.
+                </span>
+            </span>
         </div>
     )
 }
 
 /** A four-car train that tears across the frame and leaves "again." behind it. */
-function SideTrain() {
+function SideTrain({ x }: { x: MotionValue<number> }) {
     const cars = [0, 1, 2, 3]
     return (
         <motion.div
@@ -61,19 +88,17 @@ function SideTrain() {
                 left: 0,
                 display: "flex",
                 alignItems: "flex-end",
-                gap: 14,
+                gap: GAP,
+                x,
                 filter: "drop-shadow(0 40px 50px rgba(0,0,0,0.6))",
             }}
-            initial={{ x: 2000 }}
-            animate={{ x: -2300 }}
-            transition={{ duration: 1.25, delay: D + 1.35, ease: [0.45, 0, 0.55, 1] }}
         >
             {/* The nose leads, so the cab sits first on the left */}
             {cars.map((i) => (
                 <Car key={i} cab={i === 0} />
             ))}
             {/* Speed streaks trailing the last car */}
-            <div style={{ position: "relative", width: 900, height: 200 }}>
+            <div style={{ position: "relative", width: STREAKS, height: 200 }}>
                 {[20, 60, 110, 150].map((y, i) => (
                     <div
                         key={y}
@@ -82,7 +107,7 @@ function SideTrain() {
                             left: 0,
                             top: y,
                             height: i % 2 ? 4 : 8,
-                            width: 900 - i * 140,
+                            width: STREAKS - i * 140,
                             borderRadius: 4,
                             background: `linear-gradient(90deg, ${i % 2 ? "var(--cyan)" : "var(--pink)"}, transparent)`,
                             opacity: 0.7,
@@ -99,7 +124,7 @@ function Car({ cab }: { cab: boolean }) {
         <div
             style={{
                 position: "relative",
-                width: 460,
+                width: CAR,
                 height: 210,
                 borderRadius: cab ? "120px 22px 22px 40px" : 22,
                 background: "linear-gradient(180deg, var(--lilac) 0 46%, var(--pink) 46% 100%)",

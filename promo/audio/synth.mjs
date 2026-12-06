@@ -275,7 +275,7 @@ for (let n = 2; n < 4; n++) {
     pad(at(n), chordOf(n - 2).pad, BAR - 0.05, { gain: 0.6, bright: 700 + (n - 2) * 600 })
 }
 ;["Never", "miss", "your", "train"].forEach((_, i) => tick(S.hook + D + i * 0.12 + 0.05, 0.8, -0.3 + i * 0.2, 2200 + i * 300))
-trainPass(S.hook + D + 1.35 - 0.15, 1.55)
+trainPass(S.hook + D + 1.3 - 0.15, 1.7)
 impact(S.hook + D + 1.95, 0.8)
 crash(S.hook + D + 1.95, 0.7)
 for (let k = 0; k < 8; k++) clap(at(3, 2 + k / 4), 0.3 + k * 0.08) // roll into the drop

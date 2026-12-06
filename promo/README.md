@@ -8,7 +8,18 @@ npm install
 npm run dev      # plays the promo in a browser, looping; click "Play with sound"
 npm run audio    # regenerates public/soundtrack.wav only
 npm run render   # writes out/transit-promo.mp4 with sound (needs Playwright + ffmpeg)
+npm run audit    # lists anything cut off: clipped text, text off the frame or over a phone
 ```
+
+The audit steps through the video 15 times a second and measures each piece of
+text by its actual letter shapes. `--min 0.25` hides problems shorter than a
+quarter-second, which are the deliberate reveals (text rising out of a mask, a
+number flipping). Vehicles driving off the edge of the map are expected too.
+
+## Type
+
+The video's own type is Bebas Neue (`@fontsource/bebas-neue`, SIL Open Font
+License). The phone screens keep the app's Geist so they look like the app.
 
 `npm run render -- --fps 60` renders at 60 fps. `node render.mjs --frames 0,120,400`
 writes stills instead, which is quicker for checking a change.

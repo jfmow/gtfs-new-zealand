@@ -32,7 +32,7 @@ export function Outro(_: SceneProps) {
                 />
                 <span className="mask" style={{ marginTop: 28 }}>
                     <motion.div
-                        style={{ fontSize: 150, fontWeight: 800, letterSpacing: "-0.055em", lineHeight: 1 }}
+                        style={{ fontSize: 230, fontWeight: 400, letterSpacing: "0.02em", lineHeight: 0.9 }}
                         initial={{ y: "110%" }}
                         animate={{ y: "0%" }}
                         transition={{ duration: 0.9, ease, delay: D + 0.45 }}
@@ -42,7 +42,7 @@ export function Outro(_: SceneProps) {
                 </span>
                 <span className="mask" style={{ marginTop: 18 }}>
                     <motion.div
-                        style={{ fontSize: 52, fontWeight: 600, letterSpacing: "-0.03em" }}
+                        style={{ fontSize: 76, fontWeight: 400, letterSpacing: "0.04em", lineHeight: 1 }}
                         initial={{ y: "110%" }}
                         animate={{ y: "0%" }}
                         transition={{ duration: 0.9, ease, delay: D + 0.65 }}
@@ -58,8 +58,9 @@ export function Outro(_: SceneProps) {
                                 padding: "14px 30px",
                                 borderRadius: 99,
                                 border: "2px solid rgba(238,244,239,0.25)",
-                                fontSize: 26,
-                                fontWeight: 600,
+                                fontSize: 36,
+                                fontWeight: 400,
+                                letterSpacing: "0.06em",
                                 background: i === 0 ? "var(--fg)" : "transparent",
                                 color: i === 0 ? "var(--bg)" : "var(--fg)",
                             }}

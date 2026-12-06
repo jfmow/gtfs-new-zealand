@@ -74,7 +74,8 @@ function Board({ local }: SceneProps) {
                     <CapsuleIcon icon={CircleEllipsis} />
                 </Capsule>
             </div>
-            <div style={{ display: "flex", gap: 8, padding: "8px 16px", overflow: "hidden" }}>
+            {/* Only the chips that fit: the rest wrap onto a hidden line instead of being cut at the edge. */}
+            <div style={{ display: "flex", flexWrap: "wrap", gap: 8, margin: "8px 16px", height: 32, overflow: "hidden" }}>
                 <Chip label="All platforms" selected />
                 {[1, 2, 3, 4].map((p) => (
                     <Chip key={p} label={`Platform ${p}`} />
@@ -133,7 +134,7 @@ function DepartureRow({ row, index, step }: { row: Row; index: number; step: num
             <div style={{ flex: 1, minWidth: 0, display: "flex", flexDirection: "column", gap: 3 }}>
                 <div style={{ ...T.bodyMedium, color: C.foreground, whiteSpace: "nowrap" }}>{row.to}</div>
                 {/* Like the app's FitRow: items that don't fit drop whole (they wrap onto a hidden second line). */}
-                <div style={{ display: "flex", flexWrap: "wrap", columnGap: 10, height: 17, overflow: "hidden", whiteSpace: "nowrap" }}>
+                <div style={{ display: "flex", flexWrap: "wrap", columnGap: 10, height: 17, lineHeight: "17px", overflow: "hidden", whiteSpace: "nowrap" }}>
                     {details.map((d, i) => (
                         <motion.span
                             key={d.text}
