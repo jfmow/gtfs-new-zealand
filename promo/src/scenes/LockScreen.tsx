@@ -34,8 +34,8 @@ export function LockScreen({ local }: SceneProps) {
                 animate={{ y: 0, rotate: 0 }}
                 transition={{ ...spring, stiffness: 90, damping: 18, delay: D + 0.1 }}
             >
-                <Phone screen="linear-gradient(170deg, #1d3326 0%, #233a2c 35%, #3a1d5c 85%, #5b1f4c 120%)">
-                    <StatusBar time="" color="#fff" />
+                <Phone screen="linear-gradient(170deg, #dff3ea 0%, #cfe9f6 40%, #e8ddff 80%, #ffd9e6 115%)">
+                    <StatusBar time="" color={C.foreground} />
                     <LockContent local={local} />
                 </Phone>
             </motion.div>
@@ -49,7 +49,7 @@ function LockContent({ local }: SceneProps) {
     const next = away === 1
 
     return (
-        <div style={{ position: "absolute", inset: 0, color: "#fff" }}>
+        <div style={{ position: "absolute", inset: 0, color: C.foreground }}>
             <div style={{ textAlign: "center", marginTop: 78, fontFamily: "system-ui, -apple-system, sans-serif" }}>
                 <div style={{ fontSize: 20, fontWeight: 600, opacity: 0.85 }}>Sunday 6 December</div>
                 <div style={{ fontSize: 104, fontWeight: 700, letterSpacing: "-0.03em", lineHeight: 1, marginTop: 2 }}>8:52</div>
@@ -64,12 +64,12 @@ function LockContent({ local }: SceneProps) {
                     top: 300,
                     padding: "13px 14px",
                     borderRadius: 24,
-                    background: "rgba(40,48,44,0.62)",
+                    background: "rgba(255,255,255,0.72)",
                     backdropFilter: "blur(24px)",
                     display: "flex",
                     gap: 12,
                     alignItems: "center",
-                    boxShadow: "0 16px 40px rgba(0,0,0,0.3)",
+                    boxShadow: "0 16px 40px rgba(13,26,18,0.14)",
                     fontFamily: "system-ui, -apple-system, sans-serif",
                 }}
                 initial={{ opacity: 0, y: -50, scale: 0.92 }}
@@ -98,7 +98,7 @@ function LockContent({ local }: SceneProps) {
                     display: "flex",
                     flexDirection: "column",
                     gap: 12,
-                    boxShadow: "0 16px 40px rgba(0,0,0,0.35)",
+                    boxShadow: "0 16px 40px rgba(13,26,18,0.16)",
                 }}
                 initial={{ opacity: 0, y: 80 }}
                 animate={{ opacity: 1, y: 0 }}
@@ -134,7 +134,7 @@ function LockContent({ local }: SceneProps) {
                 </div>
             </motion.div>
 
-            <div style={{ position: "absolute", bottom: 10, left: "50%", width: 140, height: 5, marginLeft: -70, borderRadius: 9, background: "#fff" }} />
+            <div style={{ position: "absolute", bottom: 10, left: "50%", width: 140, height: 5, marginLeft: -70, borderRadius: 9, background: C.foreground }} />
         </div>
     )
 }

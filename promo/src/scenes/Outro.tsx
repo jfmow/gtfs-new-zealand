@@ -14,7 +14,7 @@ export function Outro(_: SceneProps) {
                     width: 1400,
                     height: 1400,
                     borderRadius: "50%",
-                    background: "radial-gradient(circle, rgba(255,47,109,0.28), rgba(58,29,92,0.2) 40%, transparent 65%)",
+                    background: "radial-gradient(circle, rgba(255,47,109,0.16), rgba(242,138,26,0.08) 40%, transparent 65%)",
                 }}
                 initial={{ scale: 0.3, opacity: 0 }}
                 animate={{ scale: 1, opacity: 1 }}
@@ -57,7 +57,7 @@ export function Outro(_: SceneProps) {
                             style={{
                                 padding: "14px 30px",
                                 borderRadius: 99,
-                                border: "2px solid rgba(238,244,239,0.25)",
+                                border: "2px solid rgba(13,26,18,0.2)",
                                 fontSize: 36,
                                 fontWeight: 400,
                                 letterSpacing: "0.06em",

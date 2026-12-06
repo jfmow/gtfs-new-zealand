@@ -8,12 +8,12 @@ import { Badge, C, GlassButton, LegBar, T, TabBar, type Leg } from "../app-ui"
 type Plan = { total: string; leaveIn: string; leave: string; arrive: string; transfers: number; legs: Leg[] }
 
 const PLANS: Plan[] = [
-    { total: "25 min", leaveIn: "Leave in 2 min", leave: "8:44am", arrive: "9:09am", transfers: 0, legs: [{ walk: 4 }, { route: "WEST", mins: 15 }, { walk: 6 }] },
-    { total: "28 min", leaveIn: "Leave in 7 min", leave: "8:49am", arrive: "9:17am", transfers: 1, legs: [{ walk: 3 }, { route: "STH", mins: 6 }, { route: "25B", mins: 14 }, { walk: 4 }] },
-    { total: "29 min", leaveIn: "Leave in 13 min", leave: "8:55am", arrive: "9:24am", transfers: 0, legs: [{ walk: 2 }, { route: "25L", mins: 22 }, { walk: 5 }] },
+    { total: "24 min", leaveIn: "Leave in 2 min", leave: "8:44am", arrive: "9:08am", transfers: 0, legs: [{ walk: 7 }, { route: "DEV", mins: 12 }, { walk: 5 }] },
+    { total: "27 min", leaveIn: "Leave in 5 min", leave: "8:47am", arrive: "9:14am", transfers: 1, legs: [{ walk: 2 }, { route: "INN", mins: 6 }, { route: "DEV", mins: 12 }, { walk: 5 }] },
+    { total: "38 min", leaveIn: "Leave in 9 min", leave: "8:51am", arrive: "9:29am", transfers: 0, legs: [{ walk: 3 }, { route: "814", mins: 30 }, { walk: 5 }] },
 ]
 
-const DEST = "Eden Park"
+const DEST = "Devonport"
 const TYPE_AT = D + 0.9
 export const RESULTS_AT = D + 1.75
 export const TAP_AT = D + 3.9
@@ -32,7 +32,7 @@ export function Planner({ local }: SceneProps) {
                     lines={["Plan it in", <span className="grad-text">one tap.</span>]}
                 />
                 <FadeUp delay={D + 0.5} className="sub" style={{ marginTop: 36, width: 680 }}>
-                    Trains, buses and walks, ranked by what actually gets you there first.
+                    Trains, buses, ferries and walks, ranked by what actually gets you there first.
                 </FadeUp>
             </div>
 

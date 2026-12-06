@@ -1,26 +1,47 @@
 import { AnimatePresence, motion } from "motion/react"
-import { Bell, ChevronLeft, CircleEllipsis, Rss, Star } from "lucide-react"
+import { ArrowRight, ChevronRight, Rss, Search, Settings, Star } from "lucide-react"
 import type { SceneProps } from "../App"
 import { D } from "../timeline"
 import { ease, FadeUp, LiveDot, Phone, RevealLines, spring, StatusBar, useStep } from "../ui"
-import { C, Capsule, CapsuleIcon, Chip, GlassButton, RouteBadge, T, type RouteName } from "../app-ui"
+import { C, GlassButton, RouteBadge, T, TabBar, font, type RouteName } from "../app-ui"
 
-type Row = { route: RouteName; to: string; platform: number; time: string; mins: number; away?: number; cars?: number; live?: "live" | "limited" }
+// The Home tab ("Boards"): greeting, the Go bar, then "Your stops" - one
+// train station, the ferry terminal and a bus stop, each a MiniBoard.
 
-// It's 8:42am at Waitematā.
-const ROWS: Row[] = [
-    { route: "EAST", to: "Manukau", platform: 2, time: "8:44am", mins: 2, away: 2, cars: 6, live: "live" },
-    { route: "WEST", to: "Swanson", platform: 4, time: "8:47am", mins: 5, away: 5, cars: 6, live: "live" },
-    { route: "STH", to: "Pukekohe", platform: 1, time: "8:51am", mins: 9, live: "limited" },
-    { route: "ONE", to: "Onehunga", platform: 3, time: "8:55am", mins: 13 },
-    { route: "EAST", to: "Manukau", platform: 2, time: "9:04am", mins: 22 },
-    { route: "WEST", to: "Swanson", platform: 4, time: "9:07am", mins: 25 },
-    { route: "STH", to: "Pukekohe", platform: 1, time: "9:12am", mins: 30 },
-    { route: "ONE", to: "Onehunga", platform: 3, time: "9:17am", mins: 35 },
+type Row = { route: RouteName; to: string; mins: number[]; live?: boolean }
+type Board = { name: string; star: string; rows: Row[] }
+
+/** Each row's countdown before the first beat, then after each of BEATS. */
+const BOARDS: Board[] = [
+    {
+        name: "Waitematā",
+        star: "#f59e0b",
+        rows: [
+            { route: "EAST", to: "Manukau", mins: [2, 1, 1, 0], live: true },
+            { route: "WEST", to: "Swanson", mins: [5, 4, 4, 4], live: true },
+            { route: "STH", to: "Pukekohe", mins: [9, 8, 8, 8] },
+        ],
+    },
+    {
+        name: "Downtown Ferry Terminal",
+        star: "#0ea5e9",
+        rows: [
+            { route: "DEV", to: "Devonport", mins: [3, 2, 2, 2], live: true },
+            { route: "WHK", to: "Waiheke Island", mins: [11, 10, 10, 10] },
+        ],
+    },
+    {
+        name: "Wellesley Street",
+        star: "#8b5cf6",
+        rows: [
+            { route: "INN", to: "Inner Link", mins: [1, 1, 0, 0], live: true },
+            { route: "25B", to: "Blockhouse Bay", mins: [4, 3, 3, 3], live: true },
+            { route: "NX2", to: "Albany Station", mins: [7, 6, 6, 6] },
+        ],
+    },
 ]
 
-/** When the board changes: the first train counts down to "Now", the second changes platform. */
-const BEATS = [D + 2.0, D + 3.0, D + 3.8]
+export const BEATS = [D + 2.0, D + 3.0, D + 3.8]
 
 export function Departures({ local }: SceneProps) {
     return (
@@ -35,8 +56,8 @@ export function Departures({ local }: SceneProps) {
                     delay={D + 0.1}
                     lines={["Know when it's", <span className="grad-text">really coming.</span>]}
                 />
-                <FadeUp delay={D + 0.5} className="sub" style={{ marginTop: 36, width: 700 }}>
-                    Live countdowns, stops away, platforms and changes for every train, straight from the network.
+                <FadeUp delay={D + 0.5} className="sub" style={{ marginTop: 36, width: 760 }}>
+                    Live countdowns for every train, bus and ferry you take, right on your home screen.
                 </FadeUp>
             </div>
 
@@ -49,7 +70,7 @@ export function Departures({ local }: SceneProps) {
                 <motion.div initial={{ rotateY: -22 }} animate={{ rotateY: -8 }} transition={{ duration: 5.5, ease: "easeOut", delay: D }}>
                     <Phone>
                         <StatusBar />
-                        <Board local={local} />
+                        <Home local={local} />
                     </Phone>
                 </motion.div>
             </motion.div>
@@ -57,113 +78,119 @@ export function Departures({ local }: SceneProps) {
     )
 }
 
-/** `StopBoardView`: glass header, platform chips, then one card of `DepartureRow`s. */
-function Board({ local }: SceneProps) {
-    const step = useStep(local, BEATS)
+function Home({ local }: SceneProps) {
+    const step = useStep(local, BEATS) + 1
     return (
         <div style={{ paddingTop: 59 }}>
-            <div style={{ display: "flex", alignItems: "center", gap: 12, padding: "8px 16px" }}>
-                <GlassButton icon={ChevronLeft} />
-                <div style={{ flex: 1, minWidth: 0 }}>
-                    <div style={{ ...T.pageTitle, fontSize: 17, color: C.foreground }}>Waitematā</div>
-                    <div style={{ ...T.meta, color: C.mutedForeground }}>Train station</div>
+            <div style={{ display: "flex", alignItems: "center", gap: 10, padding: "8px 16px 0" }}>
+                <div
+                    style={{
+                        flex: 1,
+                        display: "flex",
+                        alignItems: "center",
+                        gap: 8,
+                        height: 44,
+                        padding: "0 14px",
+                        borderRadius: 16,
+                        border: `1px solid ${C.border}`,
+                        background: C.background,
+                    }}
+                >
+                    <Search size={14} color={C.mutedForeground} strokeWidth={2.4} />
+                    <span style={{ ...T.body, color: C.mutedForeground }}>Where to?</span>
                 </div>
-                <Capsule>
-                    <CapsuleIcon icon={Bell} />
-                    <CapsuleIcon icon={Star} color="#eab308" fill="#eab308" />
-                    <CapsuleIcon icon={CircleEllipsis} />
-                </Capsule>
+                <GlassButton icon={Settings} size={40} />
             </div>
-            {/* Only the chips that fit: the rest wrap onto a hidden line instead of being cut at the edge. */}
-            <div style={{ display: "flex", flexWrap: "wrap", gap: 8, margin: "8px 16px", height: 32, overflow: "hidden" }}>
-                <Chip label="All platforms" selected />
-                {[1, 2, 3, 4].map((p) => (
-                    <Chip key={p} label={`Platform ${p}`} />
-                ))}
-            </div>
-            <motion.div
-                style={{
-                    margin: "8px 16px 0",
-                    borderRadius: 12,
-                    border: `1px solid ${C.border}`,
-                    background: C.card,
-                    overflow: "hidden",
-                }}
-                initial={{ opacity: 0, y: 30 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.7, ease, delay: D + 0.6 }}
-            >
-                {ROWS.map((r, i) => (
-                    <motion.div
-                        key={i}
-                        style={{ borderTop: i ? `0.5px solid ${C.border}` : undefined }}
-                        initial={{ opacity: 0, x: 40 }}
-                        animate={{ opacity: 1, x: 0 }}
-                        transition={{ duration: 0.6, ease, delay: D + 0.7 + i * 0.07 }}
-                    >
-                        <DepartureRow row={r} index={i} step={step} />
-                    </motion.div>
-                ))}
-            </motion.div>
-        </div>
-    )
-}
 
-/** `DepartureRow`: badge, headsign, the details that fit, live icon and countdown. */
-function DepartureRow({ row, index, step }: { row: Row; index: number; step: number }) {
-    const first = index === 0
-    const mins = first ? (step >= 2 ? 0 : step >= 0 ? row.mins - 1 : row.mins) : row.mins
-    const atStop = first && step >= 2
-    const platformChanged = index === 1 && step >= 1
+            <div style={{ padding: "8px 16px 0" }}>
+                <div style={{ ...font.semibold, fontSize: 24, color: C.foreground, marginTop: 4 }}>Good morning</div>
+                <div style={{ ...T.meta, color: C.mutedForeground, marginTop: 2 }}>Sunday 6 December · Auckland</div>
 
-    const details: { text: string; color?: string }[] = []
-    if (platformChanged) details.push({ text: "Now platform 3", color: C.danger })
-    else details.push({ text: `Platform ${row.platform}` })
-    if (atStop) details.push({ text: "At the stop", color: C.live })
-    else if (row.away) details.push({ text: `${first && step >= 0 ? row.away - 1 : row.away} ${row.away === 1 ? "stop" : "stops"} away` })
-    details.push({ text: row.time })
-    if (row.cars) details.push({ text: `${row.cars} cars` })
+                {/* The Go bar: the next way to a saved place */}
+                <motion.div
+                    style={{ display: "flex", alignItems: "center", gap: 12, padding: "12px 14px", borderRadius: 12, background: C.primary, marginTop: 16 }}
+                    initial={{ opacity: 0, y: 20 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ duration: 0.6, ease, delay: D + 0.6 }}
+                >
+                    <div style={{ width: 34, height: 34, borderRadius: 17, background: C.primaryForeground, display: "grid", placeItems: "center", flex: "none" }}>
+                        <ArrowRight size={18} color={C.primary} strokeWidth={2.5} />
+                    </div>
+                    <div style={{ flex: 1, minWidth: 0, display: "flex", flexDirection: "column", gap: 2 }}>
+                        <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+                            <span style={{ ...T.bodyMedium, flex: 1, color: C.primaryForeground }}>Go to Work</span>
+                            <span style={{ ...T.metaMedium, color: C.primaryForeground }}>{step >= 2 ? "Leave in 3 min" : "Leave in 4 min"}</span>
+                        </div>
+                        <span style={{ ...T.meta, color: C.primaryForeground, opacity: 0.85, whiteSpace: "nowrap" }}>WEST 8:47am from Waitematā · arrive 9:09am</span>
+                    </div>
+                </motion.div>
 
-    const live = !!row.live
-    const label = mins < 1 ? "Now" : `${mins} min`
-    return (
-        <div style={{ display: "flex", alignItems: "center", gap: 12, padding: "12px 14px" }}>
-            <div style={{ minWidth: 44 }}>
-                <RouteBadge name={row.route} />
-            </div>
-            <div style={{ flex: 1, minWidth: 0, display: "flex", flexDirection: "column", gap: 3 }}>
-                <div style={{ ...T.bodyMedium, color: C.foreground, whiteSpace: "nowrap" }}>{row.to}</div>
-                {/* Like the app's FitRow: items that don't fit drop whole (they wrap onto a hidden second line). */}
-                <div style={{ display: "flex", flexWrap: "wrap", columnGap: 10, height: 17, lineHeight: "17px", overflow: "hidden", whiteSpace: "nowrap" }}>
-                    {details.map((d, i) => (
-                        <motion.span
-                            key={d.text}
-                            style={{ ...(d.color ? T.metaMedium : T.meta), color: d.color ?? C.mutedForeground, flex: "none" }}
-                            initial={i < 2 && d.color ? { opacity: 0, y: 6 } : false}
+                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginTop: 22, marginBottom: 10 }}>
+                    <span style={{ ...T.cardTitle, color: C.foreground }}>Your stops</span>
+                    <span style={{ ...T.metaMedium, color: C.mutedForeground }}>Edit</span>
+                </div>
+
+                <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
+                    {BOARDS.map((b, i) => (
+                        <motion.div
+                            key={b.name}
+                            initial={{ opacity: 0, y: 40 }}
                             animate={{ opacity: 1, y: 0 }}
-                            transition={{ duration: 0.35, ease }}
+                            transition={{ duration: 0.6, ease, delay: D + 0.8 + i * 0.12 }}
                         >
-                            {d.text}
-                        </motion.span>
+                            <MiniBoard board={b} step={step} />
+                        </motion.div>
                     ))}
                 </div>
             </div>
-            {row.live === "live" && <Rss size={11} color={C.live} strokeWidth={2.6} />}
-            <div style={{ height: 22, overflow: "hidden", position: "relative" }}>
-                <AnimatePresence initial={false} mode="popLayout">
-                    <motion.div
-                        key={label}
-                        style={{ ...T.minutes, color: live ? C.live : C.foreground, whiteSpace: "nowrap", lineHeight: "22px" }}
-                        initial={{ y: 22 }}
-                        animate={{ y: 0 }}
-                        exit={{ y: -22 }}
-                        transition={{ duration: 0.4, ease }}
-                    >
-                        {label}
-                    </motion.div>
-                </AnimatePresence>
-            </div>
+            <TabBar selected="Home" />
         </div>
     )
 }
 
+/** `MiniBoard`: star tile, stop name, chevron; then compact `DepartureRow`s. */
+function MiniBoard({ board, step }: { board: Board; step: number }) {
+    return (
+        <div style={{ borderRadius: 16, border: `1px solid ${C.border}`, background: C.card, overflow: "hidden", paddingBottom: 3, boxShadow: "0 1px 1.5px rgba(0,0,0,0.05)" }}>
+            <div style={{ display: "flex", alignItems: "center", gap: 10, padding: "12px 14px 8px" }}>
+                <div style={{ width: 24, height: 24, borderRadius: 7, background: board.star + "2E", display: "grid", placeItems: "center", flex: "none" }}>
+                    <Star size={10} color={board.star} fill={board.star} />
+                </div>
+                <span style={{ ...T.cardTitle, flex: 1, color: C.foreground, whiteSpace: "nowrap" }}>{board.name}</span>
+                <ChevronRight size={12} color={C.mutedForeground + "B3"} strokeWidth={2.6} />
+            </div>
+            {board.rows.map((r) => (
+                <div key={r.route + r.to} style={{ borderTop: `1px solid ${C.border}`, marginLeft: 14 }}>
+                    <div style={{ display: "flex", alignItems: "center", gap: 10, padding: "9px 14px 9px 0" }}>
+                        <div style={{ minWidth: 40 }}>
+                            <RouteBadge name={r.route} size={11} />
+                        </div>
+                        <span style={{ ...T.body, flex: 1, color: C.foreground, whiteSpace: "nowrap" }}>{r.to}</span>
+                        {r.live && <Rss size={11} color={C.live} strokeWidth={2.6} />}
+                        <Countdown mins={r.mins[step]} live={!!r.live} />
+                    </div>
+                </div>
+            ))}
+        </div>
+    )
+}
+
+function Countdown({ mins, live }: { mins: number; live: boolean }) {
+    const label = mins < 1 ? "Now" : `${mins} min`
+    return (
+        <div style={{ height: 20, overflow: "hidden", position: "relative" }}>
+            <AnimatePresence initial={false} mode="popLayout">
+                <motion.div
+                    key={label}
+                    style={{ ...T.minutes, fontSize: 15, lineHeight: "20px", color: live ? C.live : C.foreground, whiteSpace: "nowrap" }}
+                    initial={{ y: 20 }}
+                    animate={{ y: 0 }}
+                    exit={{ y: -20 }}
+                    transition={{ duration: 0.4, ease }}
+                >
+                    {label}
+                </motion.div>
+            </AnimatePresence>
+        </div>
+    )
+}

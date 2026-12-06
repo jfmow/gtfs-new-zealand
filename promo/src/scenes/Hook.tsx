@@ -1,10 +1,14 @@
-import { useEffect } from "react"
-import { animate, motion, useMotionValue, useTransform, type MotionValue } from "motion/react"
+import { useEffect, useLayoutEffect, useRef, useState } from "react"
+import { AnimatePresence, animate, motion, useMotionValue, useTransform, type MotionValue } from "motion/react"
 import type { SceneProps } from "../App"
 import { D } from "../timeline"
-import { ease } from "../ui"
+import { ease, useStep } from "../ui"
 
-const WORDS = ["Never", "miss", "your", "train"]
+const WORDS = ["Never", "miss", "your"]
+/** The last word spins through the modes before landing on "ride". */
+const SLOT = ["train", "bus", "ferry", "ride"]
+export const SLOT_AT = [D + 1.0, D + 1.25, D + 1.5]
+export const TRAIN_AT = D + 1.72
 
 const CAR = 460
 const GAP = 14
@@ -15,22 +19,23 @@ const STREAKS = 900
 const TRAIN_START = 2000 // fully off the right edge
 const TRAIN_END = -(CARS + GAP + STREAKS + 100) // fully off the left edge, streaks too
 
-export function Hook(_: SceneProps) {
+export function Hook({ local }: SceneProps) {
     const x = useMotionValue(TRAIN_START)
     useEffect(() => {
-        const run = animate(x, TRAIN_END, { duration: 1.4, delay: D + 1.3, ease: [0.45, 0, 0.55, 1] })
+        const run = animate(x, TRAIN_END, { duration: 1.4, delay: TRAIN_AT, ease: [0.45, 0, 0.55, 1] })
         return () => run.stop()
     }, [x])
     // "again." shows only where the last car has already passed.
+    const slot = SLOT[useStep(local, SLOT_AT) + 1]
     const clip = useTransform(x, (v) => `inset(0 0 0 ${Math.max(0, v + CARS)}px)`)
 
     return (
         <div className="layer">
             <div className="layer" style={{ display: "grid", placeItems: "center" }}>
-                <Words show="lead" />
+                <Words show="lead" slot={slot} />
             </div>
             <motion.div className="layer" style={{ display: "grid", placeItems: "center", clipPath: clip }}>
-                <Words show="again" />
+                <Words show="again" slot={slot} />
             </motion.div>
             <SideTrain x={x} />
         </div>
@@ -39,9 +44,23 @@ export function Hook(_: SceneProps) {
 
 /**
  * The line, laid out the same way twice: once with the words that rise in,
- * once with only "again.", which the train uncovers.
+ * once with only "again.", which the train uncovers. The slot's width is
+ * measured per word and animated, so the line re-centres smoothly and both
+ * copies stay in step.
  */
-function Words({ show }: { show: "lead" | "again" }) {
+function Words({ show, slot }: { show: "lead" | "again"; slot: string }) {
+    const lead = show === "lead"
+    const hide = (on: boolean) => ({ opacity: on ? 1 : 0 })
+    const measure = useRef<HTMLSpanElement>(null)
+    const [widths, setWidths] = useState<Record<string, number>>({})
+    useLayoutEffect(() => {
+        const read = () => {
+            const spans = [...(measure.current?.children ?? [])] as HTMLElement[]
+            setWidths(Object.fromEntries(spans.map((el) => [el.textContent!, el.offsetWidth])))
+        }
+        read()
+        document.fonts.ready.then(read)
+    }, [])
     return (
         <div
             style={{
@@ -56,11 +75,18 @@ function Words({ show }: { show: "lead" | "again" }) {
                 lineHeight: 0.92,
             }}
         >
+            <span ref={measure} aria-hidden style={{ position: "absolute", visibility: "hidden", whiteSpace: "nowrap" }}>
+                {SLOT.map((w) => (
+                    <span key={w} style={{ display: "inline-block", paddingRight: w === "ride" ? 10 : 0 }}>
+                        {w}
+                    </span>
+                ))}
+            </span>
             {WORDS.map((w, i) => (
-                <span className="mask" key={w} style={{ visibility: show === "lead" ? "visible" : "hidden" }}>
+                <span className="mask" key={w} style={hide(lead)}>
                     <motion.span
                         style={{ display: "inline-block" }}
-                        initial={show === "lead" ? { y: "105%", rotate: 6 } : false}
+                        initial={lead ? { y: "105%", rotate: 6 } : false}
                         animate={{ y: "0%", rotate: 0 }}
                         transition={{ duration: 0.7, ease, delay: D + i * 0.12 }}
                     >
@@ -68,7 +94,29 @@ function Words({ show }: { show: "lead" | "again" }) {
                     </motion.span>
                 </span>
             ))}
-            <span className="mask" style={{ visibility: show === "again" ? "visible" : "hidden" }}>
+            {/* The slot: each mode rolls up out of the mask as the next rolls in */}
+            <motion.span
+                className="mask"
+                style={{ ...hide(lead), position: "relative", height: "0.92em", flex: "none" }}
+                initial={false}
+                animate={{ width: widths[slot] ?? "auto" }}
+                transition={{ duration: 0.22, ease }}
+            >
+                <AnimatePresence initial={false}>
+                    <motion.span
+                        key={slot}
+                        className={slot === "ride" ? "grad-text" : undefined}
+                        style={{ position: "absolute", left: 0, top: 0, display: "inline-block", whiteSpace: "nowrap", paddingRight: slot === "ride" ? 10 : 0 }}
+                        initial={slot === "train" ? (lead ? { y: "105%", rotate: 6 } : false) : { y: "105%" }}
+                        animate={{ y: "0%", rotate: 0 }}
+                        exit={{ y: "-105%", transition: { duration: 0.22, ease } }}
+                        transition={slot === "train" ? { duration: 0.7, ease, delay: D + 3 * 0.12 } : { duration: 0.22, ease }}
+                    >
+                        {slot}
+                    </motion.span>
+                </AnimatePresence>
+            </motion.span>
+            <span className="mask" style={hide(!lead)}>
                 <span className="grad-text" style={{ display: "inline-block", paddingRight: 10 }}>
                     again.
                 </span>
@@ -90,7 +138,7 @@ function SideTrain({ x }: { x: MotionValue<number> }) {
                 alignItems: "flex-end",
                 gap: GAP,
                 x,
-                filter: "drop-shadow(0 40px 50px rgba(0,0,0,0.6))",
+                filter: "drop-shadow(0 30px 40px rgba(13,26,18,0.25))",
             }}
         >
             {/* The nose leads, so the cab sits first on the left */}

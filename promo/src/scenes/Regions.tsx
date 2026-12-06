@@ -7,7 +7,7 @@ const REGIONS = [
     { name: "Auckland", by: "Auckland Transport", color: "var(--pink)" },
     { name: "Wellington", by: "Metlink", color: "var(--cyan)" },
     { name: "Christchurch", by: "Metro", color: "var(--orange)" },
-    { name: "Otago", by: "Orbus", color: "#b392ff" },
+    { name: "Otago", by: "Orbus", color: "#7c4dff" },
     { name: "Queensland", by: "South East · TransLink", color: "var(--green)" },
 ]
 
@@ -79,10 +79,10 @@ export function Regions({ local }: SceneProps) {
                     <motion.div
                         key={r.name}
                         style={{ height: 10, borderRadius: 99 }}
-                        initial={{ width: 10, background: "#22352b" }}
+                        initial={{ width: 10, background: "#d9e3db" }}
                         animate={{
                             width: i === step ? 60 : 10,
-                            background: i <= step ? r.color : "#22352b",
+                            background: i <= step ? r.color : "#d9e3db",
                         }}
                         transition={{ duration: 0.3, ease }}
                     />

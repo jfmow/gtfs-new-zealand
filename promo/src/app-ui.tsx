@@ -1,26 +1,26 @@
 /**
  * The app's own look, rebuilt for the promo's phone screens. Tokens, sizes and
  * layouts are copied from the Expo app (mobile/src/theme/index.ts,
- * components/ui.tsx, departures.tsx, journey.tsx) in its dark theme, so the
+ * components/ui.tsx, departures.tsx, journey.tsx) in its light theme, so the
  * mockups match what people see on their phones.
  */
 import type { CSSProperties, ReactNode } from "react"
-import { Footprints, House, Map, Bell, Route, TrainFront, Bus, type LucideIcon } from "lucide-react"
+import { Footprints, House, Map, Bell, Route, TrainFront, Bus, Ship, type LucideIcon } from "lucide-react"
 
-/** `palettes.dark` from mobile/src/theme/index.ts. */
+/** `palettes.light` from mobile/src/theme/index.ts. */
 export const C = {
-    background: "#0C1410",
-    card: "#142019",
-    foreground: "#EEF3EF",
-    mutedForeground: "#9DB0A3",
-    muted: "#1C2A21",
-    border: "#24352A",
-    primary: "#E6F0E9",
-    primaryForeground: "#0C1410",
-    warning: "#F59E0B",
-    danger: "#F87171",
-    success: "#4ADE80",
-    live: "#60A5FA",
+    background: "#F6F9F6",
+    card: "#FFFFFF",
+    foreground: "#0D1A12",
+    mutedForeground: "#5E6F64",
+    muted: "#E6EEE8",
+    border: "#D9E3DB",
+    primary: "#173A2A",
+    primaryForeground: "#F6F9F6",
+    warning: "#D97706",
+    danger: "#DC2626",
+    success: "#16A34A",
+    live: "#2563EB",
 } as const
 
 /** MODE_COLORS from mobile/src/components/map-types.ts. */
@@ -35,7 +35,14 @@ export const ROUTES = {
     "25B": "#7B61C9",
     "25L": "#0B8F8A",
     "70": "#E5782A",
+    INN: "#2E8B57",
+    NX2: "#1D4F91",
+    "814": "#C2185B",
+    DEV: "#00739D",
+    WHK: "#3949AB",
 } as const
+export type Mode = "train" | "bus" | "ferry"
+export const MODE_ICON: Record<Mode, LucideIcon> = { train: TrainFront, bus: Bus, ferry: Ship }
 export type RouteName = keyof typeof ROUTES
 
 export const font = {
@@ -179,31 +186,32 @@ export function Badge({ text, variant = "secondary" }: { text: string; variant?:
 }
 
 /** `MarkerBody` "stop": a mode-coloured circle with its icon; stations are bigger. */
-export function StopMarker({ major = true }: { major?: boolean }) {
+export function StopMarker({ major = true, mode = "train" }: { major?: boolean; mode?: Mode }) {
     const s = major ? 34 : 28
+    const Icon = MODE_ICON[mode]
     return (
         <div
             style={{
                 width: s,
                 height: s,
                 borderRadius: s / 2,
-                background: MODE.train,
+                background: MODE[mode],
                 border: `${major ? 3 : 2.5}px solid #fff`,
                 boxShadow: shadow,
                 display: "grid",
                 placeItems: "center",
             }}
         >
-            <TrainFront size={major ? 17 : 14} color="#fff" strokeWidth={2.2} />
+            <Icon size={major ? 17 : 14} color="#fff" strokeWidth={2.2} />
         </div>
     )
 }
 
 /** `MarkerBody` "vehicleTag": route-coloured pill with a heading arrow and the route name. */
-export function VehicleTag({ name, mode }: { name: RouteName; mode: "train" | "bus" }) {
+export function VehicleTag({ name, mode }: { name: RouteName; mode: Mode }) {
     const bg = ROUTES[name]
     const fg = textOn(bg)
-    const Icon = mode === "train" ? TrainFront : Bus
+    const Icon = MODE_ICON[mode]
     return (
         <div
             style={{
@@ -286,10 +294,10 @@ export function TabBar({ selected }: { selected: "Home" | "Planner" | "Map" | "U
                 borderRadius: 31,
                 padding: 4,
                 display: "flex",
-                background: "rgba(28,42,33,0.78)",
+                background: "rgba(255,255,255,0.82)",
                 backdropFilter: "blur(16px)",
-                border: "0.5px solid rgba(255,255,255,0.12)",
-                boxShadow: "0 8px 24px rgba(0,0,0,0.35)",
+                border: "0.5px solid rgba(13,26,18,0.08)",
+                boxShadow: "0 8px 24px rgba(13,26,18,0.12)",
                 zIndex: 5,
             }}
         >
@@ -301,7 +309,7 @@ export function TabBar({ selected }: { selected: "Home" | "Planner" | "Map" | "U
                         style={{
                             flex: 1,
                             borderRadius: 27,
-                            background: on ? "rgba(255,255,255,0.1)" : "transparent",
+                            background: on ? "rgba(13,26,18,0.07)" : "transparent",
                             display: "flex",
                             flexDirection: "column",
                             alignItems: "center",

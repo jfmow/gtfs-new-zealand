@@ -1,17 +1,18 @@
 :root {
-    --bg: #08130d;
-    --card: #111e17;
-    --card-2: #172820;
-    --line: #22352b;
-    --fg: #eef4ef;
-    --muted: #93a99a;
-    --pink: #ff2f6d;
-    --pink-2: #ff6b93;
-    --orange: #ff9a2e;
-    --cyan: #4cc9ff;
+    /* Light, after the app's light "Bush" palette, with the icon's pink and orange. */
+    --bg: #f4f7f3;
+    --card: #ffffff;
+    --card-2: #edf2ee;
+    --line: #d9e3db;
+    --fg: #0d1a12;
+    --muted: #5e6f64;
+    --pink: #f0245f;
+    --pink-2: #e0245e;
+    --orange: #f28a1a;
+    --cyan: #0aa2e0;
     --lilac: #e6dcff;
     --purple: #3a1d5c;
-    --green: #5fe08f;
+    --green: #16a34a;
     --font: "Geist", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
     /* The video's own type. Phone screens keep the app's Geist. */
     --display: "Bebas Neue", "Geist", sans-serif;
@@ -124,8 +125,8 @@ body {
     padding: 12px 20px;
     border: 0;
     border-radius: 99px;
-    background: rgba(238, 244, 239, 0.92);
-    color: #08130d;
+    background: rgba(13, 26, 18, 0.9);
+    color: #f4f7f3;
     font: 600 15px var(--font);
     cursor: pointer;
 }

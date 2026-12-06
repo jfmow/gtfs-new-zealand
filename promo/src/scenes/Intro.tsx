@@ -74,7 +74,7 @@ export function Intro(_: SceneProps) {
                 animate={{ opacity: 0.85, y: 0, filter: "blur(0px)" }}
                 transition={{ duration: 0.8, ease, delay: 2.2 }}
             >
-                Every train. Every stop. <span className="grad-text">Live.</span>
+                Every train, bus and ferry. <span className="grad-text">Live.</span>
             </motion.div>
         </div>
     )

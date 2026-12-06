@@ -275,9 +275,10 @@ for (let n = 2; n < 4; n++) {
     pad(at(n), chordOf(n - 2).pad, BAR - 0.05, { gain: 0.6, bright: 700 + (n - 2) * 600 })
 }
 ;["Never", "miss", "your", "train"].forEach((_, i) => tick(S.hook + D + i * 0.12 + 0.05, 0.8, -0.3 + i * 0.2, 2200 + i * 300))
-trainPass(S.hook + D + 1.3 - 0.15, 1.7)
-impact(S.hook + D + 1.95, 0.8)
-crash(S.hook + D + 1.95, 0.7)
+for (const [i, t] of [1.0, 1.25, 1.5].entries()) tick(S.hook + D + t, 0.9, 0.1 * i, 2600 + i * 500) // train → bus → ferry → ride
+trainPass(S.hook + D + 1.72 - 0.15, 1.7)
+impact(S.hook + D + 2.37, 0.8)
+crash(S.hook + D + 2.37, 0.7)
 for (let k = 0; k < 8; k++) clap(at(3, 2 + k / 4), 0.3 + k * 0.08) // roll into the drop
 riser(at(3, 1), BEAT * 3, 0.8)
 
@@ -286,15 +287,15 @@ for (let n = 4; n < 16; n++) grooveBar(n, { arp: n >= 7 })
 for (const n of [4, 7, 10, 13]) crash(at(n))
 
 // Scene sound effects, all taken from the scenes' own delays
-for (let i = 0; i < 5; i++) tick(S.departures + D + 0.7 + i * 0.09 + 0.08, 0.5, 0.6, 2600)
+for (let i = 0; i < 3; i++) tick(S.departures + D + 0.8 + i * 0.12 + 0.08, 0.5, 0.6, 2600) // stop cards land
 for (let s = 1; s < 5; s++) tick(S.departures + D + s, 0.25, 0.5, 4200) // the countdown's seconds
 tick(S.departures + D + 2.0, 0.6, 0.5, 2400) // countdown flips to 1 min
-pop(S.departures + D + 3.0, 76, 0.9, 0.5) // "Now platform 3"
+pop(S.departures + D + 3.0, 76, 0.9, 0.5) // countdowns tick down
 pop(S.departures + D + 3.05, 71, 0.7, 0.5)
-pop(S.departures + D + 3.8, 88, 0.8, 0.5) // "Now", at the stop
+pop(S.departures + D + 3.8, 88, 0.8, 0.5) // "Now"
 for (let i = 0; i < 8; i++) pop(S.map + D + 1.1 + i * 0.05, 84 + (i % 4) * 3, 0.45, -0.5 + i * 0.05)
 pop(S.map + D + 2.1, 88, 0.8, -0.1) // callout card
-for (let i = 0; i < "Eden Park".length; i++) tick(S.planner + D + 0.9 + i * 0.07 + 0.02, 0.6, 0.2, 3000 + (i % 3) * 400)
+for (let i = 0; i < "Devonport".length; i++) tick(S.planner + D + 0.9 + i * 0.07 + 0.02, 0.6, 0.2, 3000 + (i % 3) * 400)
 for (let i = 0; i < 3; i++) whoosh(S.planner + D + 1.6 + i * 0.12, 0.5, { gain: 0.25, from: 0.6, to: 0.4, lo: 600, hi: 3500 })
 pop(S.planner + D + 2.8, 91, 0.7, 0.4) // "Fastest" chip
 tick(S.planner + D + 3.9, 1, 0.4, 1400) // the tap
