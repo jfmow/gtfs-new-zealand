@@ -43,8 +43,9 @@ writes stills instead, which is quicker for checking a change.
   copied from `mobile/src/theme` and `mobile/src/components`. The screens are the Home
   tab (saved train, ferry and bus stops as `MiniBoard`s), the Map tab (trains, buses
   and harbour ferries), the Planner tab (`PlanCard`, a ferry trip to Devonport) and the trip Live
-  Activity (`targets/widgets/TripLiveActivity.swift`). Data on them is sample data, and
-  route colours are stand-ins for the feed's.
+  Activity (`targets/widgets/TripLiveActivity.swift`). Departure times are made up,
+  but route names and colours are the real ones from Auckland Transport's feed (routes
+  the feed gives no colour show in the app's grey).
 - `public/fonts`, `public/app-icon.png`: Geist and the app icon, from `mobile/assets`.
 
 The renderer opens the page with `?render`, which turns on Motion's manual timing
@@ -64,3 +65,14 @@ moves its sounds too. The mix is normalised to about −14 LUFS.
 
 Playwright isn't a dependency: install it (`npm i -D playwright && npx playwright install chromium`)
 if it's not already on the machine.
+
+## The map
+
+The live-map scene is real central Auckland. `npm run map` (Python, with
+`pip install shapely mapbox-vector-tile`) rebuilds `src/map-data.json`. It takes water,
+parks, roads and suburb names from OpenStreetMap, as OpenMapTiles vector tiles from
+OpenFreeMap. The route lines and stops are the busiest shape of each route in Auckland
+Transport's GTFS feed, downloaded from gtfs.at.govt.nz (or pass a feed's zip). Everything
+is projected to the phone screen's pixels, and vehicles drive along those shapes. Map
+data © OpenStreetMap contributors (ODbL), which the map credits on screen. Transit data
+© Auckland Transport (CC BY 4.0).

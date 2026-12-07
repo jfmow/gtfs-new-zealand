@@ -17,9 +17,9 @@ const BOARDS: Board[] = [
         name: "Waitematā",
         star: "#f59e0b",
         rows: [
-            { route: "EAST", to: "Manukau", mins: [2, 1, 1, 0], live: true },
-            { route: "WEST", to: "Swanson", mins: [5, 4, 4, 4], live: true },
-            { route: "STH", to: "Pukekohe", mins: [9, 8, 8, 8] },
+            { route: "E-W", to: "Manukau", mins: [2, 1, 1, 0], live: true },
+            { route: "E-W", to: "Swanson", mins: [5, 4, 4, 4], live: true },
+            { route: "S-C", to: "Pukekohe", mins: [9, 8, 8, 8] },
         ],
     },
     {
@@ -27,14 +27,14 @@ const BOARDS: Board[] = [
         star: "#0ea5e9",
         rows: [
             { route: "DEV", to: "Devonport", mins: [3, 2, 2, 2], live: true },
-            { route: "WHK", to: "Waiheke Island", mins: [11, 10, 10, 10] },
+            { route: "MTIA", to: "Waiheke Island", mins: [11, 10, 10, 10] },
         ],
     },
     {
         name: "Wellesley Street",
         star: "#8b5cf6",
         rows: [
-            { route: "INN", to: "Inner Link", mins: [1, 1, 0, 0], live: true },
+            { route: "OUT", to: "St Lukes", mins: [1, 1, 0, 0], live: true },
             { route: "25B", to: "Blockhouse Bay", mins: [4, 3, 3, 3], live: true },
             { route: "NX2", to: "Albany Station", mins: [7, 6, 6, 6] },
         ],
@@ -123,7 +123,7 @@ function Home({ local }: SceneProps) {
                             <span style={{ ...T.bodyMedium, flex: 1, color: C.primaryForeground }}>Go to Work</span>
                             <span style={{ ...T.metaMedium, color: C.primaryForeground }}>{step >= 2 ? "Leave in 3 min" : "Leave in 4 min"}</span>
                         </div>
-                        <span style={{ ...T.meta, color: C.primaryForeground, opacity: 0.85, whiteSpace: "nowrap" }}>WEST 8:47am from Waitematā · arrive 9:09am</span>
+                        <span style={{ ...T.meta, color: C.primaryForeground, opacity: 0.85, whiteSpace: "nowrap" }}>E-W 8:47am from Waitematā · arrive 9:09am</span>
                     </div>
                 </motion.div>
 

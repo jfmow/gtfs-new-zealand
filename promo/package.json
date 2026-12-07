@@ -5,6 +5,7 @@
   "type": "module",
   "scripts": {
     "audio": "node audio/synth.mjs",
+    "map": "python3 scripts/build_map.py",
     "dev": "npm run audio && vite",
     "build": "npm run audio && vite build",
     "render": "npm run build && node render.mjs",

@@ -142,7 +142,7 @@ function LockContent({ local }: SceneProps) {
 
 /** `TripTile`: the route's colour with its vehicle and name. */
 function Tile() {
-    const bg = ROUTES.WEST
+    const bg = ROUTES["E-W"]
     const fg = textOn(bg)
     return (
         <div
@@ -161,14 +161,14 @@ function Tile() {
             }}
         >
             <TrainFront size={13} strokeWidth={2.6} />
-            <span style={{ ...font.bold, fontSize: 13.8, lineHeight: 1 }}>WEST</span>
+            <span style={{ ...font.bold, fontSize: 13.8, lineHeight: 1 }}>E-W</span>
         </div>
     )
 }
 
 /** `TripTrack`: the train sliding in toward your stop, eight stops out. */
 function Track({ fraction }: { fraction: number }) {
-    const color = ROUTES.WEST
+    const color = ROUTES["E-W"]
     return (
         <div style={{ position: "relative", height: 18 }}>
             <div style={{ position: "absolute", top: 6, left: 0, right: 0, height: 6, borderRadius: 3, background: C.border }} />

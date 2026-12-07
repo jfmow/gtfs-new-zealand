@@ -7,10 +7,12 @@ import { Badge, C, GlassButton, LegBar, T, TabBar, type Leg } from "../app-ui"
 
 type Plan = { total: string; leaveIn: string; leave: string; arrive: string; transfers: number; legs: Leg[] }
 
+// Real ways from the city centre to Devonport: the ferry, the City Link to the
+// wharf then the ferry, or over the bridge on the Northern Express and the 814.
 const PLANS: Plan[] = [
     { total: "24 min", leaveIn: "Leave in 2 min", leave: "8:44am", arrive: "9:08am", transfers: 0, legs: [{ walk: 7 }, { route: "DEV", mins: 12 }, { walk: 5 }] },
-    { total: "27 min", leaveIn: "Leave in 5 min", leave: "8:47am", arrive: "9:14am", transfers: 1, legs: [{ walk: 2 }, { route: "INN", mins: 6 }, { route: "DEV", mins: 12 }, { walk: 5 }] },
-    { total: "38 min", leaveIn: "Leave in 9 min", leave: "8:51am", arrive: "9:29am", transfers: 0, legs: [{ walk: 3 }, { route: "814", mins: 30 }, { walk: 5 }] },
+    { total: "27 min", leaveIn: "Leave in 5 min", leave: "8:47am", arrive: "9:14am", transfers: 1, legs: [{ walk: 2 }, { route: "CTY", mins: 6 }, { route: "DEV", mins: 12 }, { walk: 5 }] },
+    { total: "37 min", leaveIn: "Leave in 9 min", leave: "8:51am", arrive: "9:28am", transfers: 1, legs: [{ walk: 4 }, { route: "NX1", mins: 8 }, { route: "814", mins: 22 }, { walk: 3 }] },
 ]
 
 const DEST = "Devonport"

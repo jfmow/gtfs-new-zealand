@@ -26,20 +26,24 @@ export const C = {
 /** MODE_COLORS from mobile/src/components/map-types.ts. */
 export const MODE = { train: "#0073bd", ferry: "#2a286b", bus: "#64748b" } as const
 
-/** Sample routes for the mockups. Colours are illustrative: the app takes them from the feed. */
+/** No colour in the feed: the app's `RouteBadge` falls back to this grey. */
+const NO_COLOR = "#424242"
+
+/** Auckland routes in the mockups, named and coloured as Auckland Transport's GTFS feed has them. */
 export const ROUTES = {
-    EAST: "#F7C500",
-    WEST: "#8DC63F",
-    STH: "#E8312F",
-    ONE: "#21B4E3",
-    "25B": "#7B61C9",
-    "25L": "#0B8F8A",
-    "70": "#E5782A",
-    INN: "#2E8B57",
-    NX2: "#1D4F91",
-    "814": "#C2185B",
-    DEV: "#00739D",
-    WHK: "#3949AB",
+    "E-W": "#97C93D",
+    "O-W": "#00AEEF",
+    "S-C": "#D52923",
+    DEV: "#00B1BF",
+    MTIA: "#00B1BF",
+    INN: "#56AF31",
+    OUT: "#F39200",
+    CTY: "#E30613",
+    TMK: "#007AB8",
+    "25B": NO_COLOR,
+    NX1: NO_COLOR,
+    NX2: NO_COLOR,
+    "814": NO_COLOR,
 } as const
 export type Mode = "train" | "bus" | "ferry"
 export const MODE_ICON: Record<Mode, LucideIcon> = { train: TrainFront, bus: Bus, ferry: Ship }
