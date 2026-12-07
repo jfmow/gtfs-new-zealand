@@ -64,9 +64,13 @@ RUN apt-get update \
 #   OSRM_PBF_URL empty  use the external OSRM server at OSRM_URL.
 # OSRM_REBUILD=1 forces a fresh download + build on the next start (unset it
 # again afterwards, or every restart rebuilds).
+#
+# GOMEMLIMIT must stay well above the live heap (~420 MB in the evening, with
+# tomorrow's timetable loaded, plus 100-200 MB per running plan). Below it the
+# GC runs non-stop and burns several cores while idle.
 ENV TZ=UTC \
     port="8085" \
-    GOMEMLIMIT="500MiB" \
+    GOMEMLIMIT="1GiB" \
     DATA_DIR="/data" \
     AT_APIKEY="" \
     OSRM_URL="http://router.project-osrm.org/" \

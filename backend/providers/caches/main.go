@@ -1,11 +1,16 @@
 package caches
 
 import (
+	"hash/maphash"
 	"log"
+	"slices"
+	"strconv"
 
 	"github.com/jfmow/gtfs"
 )
 
+// StopsForTripId is one trip's stops. Stops is shared between every trip that
+// makes the same calls (see shareTripStops) - clone it before changing it.
 type StopsForTripId struct {
 	Stops          []gtfs.Stop
 	LowestSequence int
@@ -31,22 +36,7 @@ func CreateCaches(gtfsData gtfs.Database) Caches {
 			trips, err := gtfsData.GetStopsForTrips(2)
 			return trips, err
 		},
-		func(input map[string][]gtfs.Stop) (map[string]StopsForTripId, error) {
-			result := make(map[string]StopsForTripId)
-			for key, trip := range input {
-				lowest := -1
-				for _, stop := range trip {
-					if stop.Sequence < lowest || lowest == -1 {
-						lowest = stop.Sequence
-					}
-				}
-				result[key] = StopsForTripId{
-					Stops:          trip,
-					LowestSequence: lowest,
-				}
-			}
-			return result, nil
-		},
+		shareTripStops,
 		make(map[string]StopsForTripId, 0),
 		gtfsData,
 	)
@@ -115,4 +105,47 @@ func CreateCaches(gtfsData gtfs.Database) Caches {
 		GetAllStopsCache:           getAllStopsCache,
 		GetRouteCache:              getRouteCache,
 	}
+}
+
+// shareTripStops builds the trip -> stops cache, keeping one copy of each
+// distinct list of stops. Most trips repeat another's exactly (a route runs the
+// same pattern all day), and a copy per trip was ~800 MB across the regions -
+// two thirds of the process's live heap, all of it re-scanned by every GC.
+func shareTripStops(input map[string][]gtfs.Stop) (map[string]StopsForTripId, error) {
+	result := make(map[string]StopsForTripId, len(input))
+	seed := maphash.MakeSeed()
+	patterns := make(map[uint64][]StopsForTripId)
+
+	for tripID, stops := range input {
+		var h maphash.Hash
+		h.SetSeed(seed)
+		for _, s := range stops {
+			h.WriteString(s.StopId)
+			h.WriteByte(0)
+			h.WriteString(strconv.Itoa(s.Sequence))
+			h.WriteByte(0)
+		}
+		key := h.Sum64()
+
+		entry, found := StopsForTripId{}, false
+		for _, p := range patterns[key] {
+			// Every field, so a different headsign is a different list.
+			if slices.Equal(p.Stops, stops) {
+				entry, found = p, true
+				break
+			}
+		}
+		if !found {
+			lowest := -1
+			for _, s := range stops {
+				if s.Sequence < lowest || lowest == -1 {
+					lowest = s.Sequence
+				}
+			}
+			entry = StopsForTripId{Stops: slices.Clip(slices.Clone(stops)), LowestSequence: lowest}
+			patterns[key] = append(patterns[key], entry)
+		}
+		result[tripID] = entry
+	}
+	return result, nil
 }

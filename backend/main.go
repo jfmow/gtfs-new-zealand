@@ -109,6 +109,9 @@ func main() {
 	})
 	logrus.SetFormatter(&logrus.JSONFormatter{})
 
+	startProfiling()
+	go watchMemoryLimit()
+
 	e := echo.New()
 	// Client IP for the rate limiter and logs: only believe X-Forwarded-For
 	// when the request came through a trusted proxy (loopback/private ranges,
@@ -202,6 +205,10 @@ func main() {
 		},
 	}
 
+	for _, r := range regions {
+		r.rtInterval = realtimeInterval(r.name, r.rtInterval)
+	}
+
 	// The regions are independent (separate DB files, separate route
 	// groups) - build each region's GTFS DB + realtime client in parallel, so
 	// startup is bounded by the slowest single region rather than their sum.
@@ -287,6 +294,24 @@ func main() {
 	if err := s.ListenAndServe(); err != http.ErrServerClosed {
 		log.Fatal(err)
 	}
+}
+
+// realtimeInterval is the shortest time between requests to a region's
+// realtime feeds: RT_INTERVAL_<REGION> (e.g. RT_INTERVAL_WEL=15s) or def.
+// Feeds are only fetched when a job or request wants them. AT's default is as
+// low as its weekly quota allows.
+func realtimeInterval(region string, def time.Duration) time.Duration {
+	name := "RT_INTERVAL_" + strings.ToUpper(region)
+	v := os.Getenv(name)
+	if v == "" {
+		return def
+	}
+	d, err := time.ParseDuration(v)
+	if err != nil || d < time.Second {
+		log.Printf("ignoring %s=%q: want a duration of at least 1s, e.g. 15s", name, v)
+		return def
+	}
+	return d
 }
 
 // trustedProxyOptions trusts loopback, link-local and private ranges (the

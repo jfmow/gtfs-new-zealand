@@ -63,6 +63,11 @@ func (v *Database) NotifyTripUpdates(tripUpdates realtime.TripUpdatesMap, gtfsDB
 		currentTime       = now.Format("15:04:05")
 		cachedTripStops   = stopsForTripCache()
 	)
+	targets, err := v.subscriptionTargets()
+	if err != nil {
+		log.Printf("notifications: %v", err)
+		return
+	}
 
 	for updateUID, update := range tripUpdates {
 		if update.GetTrip().GetScheduleRelationship().Number() == 3 {
@@ -71,6 +76,12 @@ func (v *Database) NotifyTripUpdates(tripUpdates realtime.TripUpdatesMap, gtfsDB
 			stopsForTrip, found := cachedTripStops[tripId]
 			if !found {
 				continue
+			}
+			stopWatched := slices.ContainsFunc(stopsForTrip.Stops, func(s gtfs.Stop) bool {
+				return targets.stops[cachedParentStops[s.StopId].StopId]
+			})
+			if !stopWatched && len(targets.routes) == 0 {
+				continue // nobody to tell
 			}
 
 			routesForTrip, err := gtfsDB.GetRouteByTripID(tripId)
@@ -84,7 +95,7 @@ func (v *Database) NotifyTripUpdates(tripUpdates realtime.TripUpdatesMap, gtfsDB
 			}
 
 			for _, stop := range stopsForTrip.Stops {
-				if parentStop, found := cachedParentStops[stop.StopId]; found {
+				if parentStop, found := cachedParentStops[stop.StopId]; found && targets.stops[parentStop.StopId] {
 					offset := 0
 					limit := 500
 					for {
@@ -133,7 +144,8 @@ func (v *Database) NotifyTripUpdates(tripUpdates realtime.TripUpdatesMap, gtfsDB
 			// same dedup (updateUID) means a client who also matched a stop
 			// above (if they happen to have both kinds of subscription)
 			// won't be double-notified.
-			if len(routesArray) > 0 && len(stopsForTrip.Stops) > 0 {
+			routeWatched := slices.ContainsFunc(routesArray, func(id string) bool { return targets.routes[id] })
+			if routeWatched && len(stopsForTrip.Stops) > 0 {
 				originStop := stopsForTrip.Stops[0]
 				service, err := gtfsDB.GetServiceByTripAndStop(tripId, originStop.StopId, currentTime)
 				if err == nil {
@@ -180,10 +192,21 @@ func (v *Database) NotifyTripUpdates(tripUpdates realtime.TripUpdatesMap, gtfsDB
 	}
 }
 
-func (v *Database) NotifyAlerts(alerts realtime.AlertMap, gtfsDB gtfs.Database, parentStopsCache func() map[string]gtfs.Stop) {
+func (v *Database) NotifyAlerts(alerts realtime.AlertMap, parentStopsCache func() map[string]gtfs.Stop, stopLookup *alertStopLookup) {
 	cachedStops := parentStopsCache()
+	targets, err := v.subscriptionTargets()
+	if err != nil {
+		log.Printf("notifications: %v", err)
+		return
+	}
+	// Subscriptions are shared by every region; with none of this region's
+	// stops watched there's no need to work out which stops an alert covers.
+	regionWatched := targets.watchesAny(cachedStops)
 	// Process alerts
 	for alertId, alert := range alerts {
+		// The same for each of the alert's active periods.
+		var stopsToInform []AlertEntities
+		stopsResolved := !regionWatched
 		for _, period := range alert.GetActivePeriod() {
 			startTime := time.Unix(int64(period.GetStart()), 0)
 			// Only notify for alerts that start today or tomorrow (in local time)
@@ -192,8 +215,14 @@ func (v *Database) NotifyAlerts(alerts realtime.AlertMap, gtfsDB gtfs.Database, 
 			if alertDay == nowDay || alertDay <= nowDay+3 {
 				body := fmt.Sprintf("%s\n%s", firstTranslation(alert.GetHeaderText()), firstTranslation(alert.GetDescriptionText()))
 
-				stopsToInform := getStopsForAlert(alert, cachedStops, gtfsDB)
+				if !stopsResolved {
+					stopsToInform = getStopsForAlert(alert, cachedStops, stopLookup)
+					stopsResolved = true
+				}
 				for _, ae := range stopsToInform {
+					if !targets.stops[ae.Stop.StopId] {
+						continue
+					}
 					offset := 0
 					limit := 500
 					for {
@@ -234,6 +263,9 @@ func (v *Database) NotifyAlerts(alerts realtime.AlertMap, gtfsDB gtfs.Database, 
 				// (alertId) dedup means a client who also matches a stop
 				// above won't be double-notified.
 				for _, routeId := range routeIdsForAlert(alert) {
+					if !targets.routes[routeId] {
+						continue
+					}
 					offset := 0
 					limit := 500
 					for {
@@ -1422,7 +1454,7 @@ type AlertEntities struct {
 	RouteId string
 }
 
-func getStopsForAlert(alert *proto.Alert, parentStops map[string]gtfs.Stop, gtfsData gtfs.Database) []AlertEntities {
+func getStopsForAlert(alert *proto.Alert, parentStops map[string]gtfs.Stop, lookup *alertStopLookup) []AlertEntities {
 	stopsSet := make(map[string]struct{})
 	var stopsToInform []AlertEntities
 
@@ -1433,23 +1465,23 @@ func getStopsForAlert(alert *proto.Alert, parentStops map[string]gtfs.Stop, gtfs
 				if _, exists := stopsSet[parentStop.StopId]; !exists {
 					stopsSet[parentStop.StopId] = struct{}{}
 
-					routes, err := gtfsData.GetRoutesByStopId(stopId)
+					routes, err := lookup.routesFor(stopId)
 					if err != nil {
 						continue
 					}
 
 					for _, route := range routes {
-						stopsToInform = append(stopsToInform, AlertEntities{RouteId: route.RouteId, Stop: parentStop})
+						stopsToInform = append(stopsToInform, AlertEntities{RouteId: route, Stop: parentStop})
 					}
 				}
 			}
 		} else if routeId := entity.GetRouteId(); routeId != "" {
-			stops, err := gtfsData.GetStopsByRouteId(routeId)
+			stops, err := lookup.stopsFor(routeId)
 			if err != nil {
 				continue
 			}
 			for _, stop := range stops {
-				if parentStop, found := parentStops[stop.StopId]; found {
+				if parentStop, found := parentStops[stop]; found {
 					if _, exists := stopsSet[parentStop.StopId]; !exists {
 						stopsSet[parentStop.StopId] = struct{}{}
 						stopsToInform = append(stopsToInform, AlertEntities{RouteId: routeId, Stop: parentStop})

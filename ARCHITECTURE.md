@@ -80,7 +80,7 @@ A cron job repeats this at 1 am in the region's time zone, with 3 attempts 5 min
 
 ### Caches
 
-`GenerateACache` wraps any query in a read-locked in-memory value that reloads itself whenever `refreshNotifier` fires. The backend builds its route, stop, parent-stop and trip-stops caches with it (`providers/caches`), so every cache follows the nightly rebuild with no restart.
+`GenerateACache` wraps any query in a read-locked in-memory value that reloads itself whenever `refreshNotifier` fires. The backend builds its route, stop, parent-stop and trip-stops caches with it (`providers/caches`), so every cache follows the nightly rebuild with no restart. Trips with the same list of stops share one copy in the trip-stops cache, so clone a list before changing it.
 
 ### Realtime client (`realtime/`)
 
@@ -149,6 +149,8 @@ Every request passes through the same middleware: a trace ID, a JSON request log
 | 30 s | Reliability recorder | Always |
 | 1 h | Web Push expiry warnings, stale reminder pruning, nightly `notifications.db` maintenance at 2 am (primary region only) | Always |
 | Daily, 1 am | GTFS rebuild (gtfs library) | n/a |
+
+The two subscriber scans load the subscribed stops and routes first and skip everything else. Which stops an alert's route serves is looked up once per feed version, not per scan.
 
 Each job takes a `TryLock` mutex, so a slow tick is skipped rather than stacked. The cron chain recovers from panics, so one failed job can't take down the process.
 
@@ -444,8 +446,20 @@ The backend ships as one Docker image that also carries its own OSRM walking rou
 - **Volume**: everything is written under `/data`: `gtfs/`, `notifications/`, `plans/`, `logs/`, `osrm/`.
 - **Local stack**: `docker compose up --build` on port 8090 with BBBike's Auckland extract (about 70 MB). `npm run go` in `frontend/` runs `go run .` and `next dev` together.
 - **Order of deploys**: when a client depends on a new backend parameter (for example the easy planner's `modes`), the backend goes out first.
-- **Memory**: `GOGC=60` (override with `GOGC_PERCENT`), 2 planner slots, and regions built 2 at a time keep a cold start within the host's limit.
+- **Memory**: `GOGC=60` (override with `GOGC_PERCENT`), 2 planner slots, and regions built 2 at a time keep a cold start within the host's limit. The image sets `GOMEMLIMIT=1GiB`; it has to stay well above the live heap (about 420 MB in the evening), or the GC runs non-stop. The log says so when the heap passes 80% of it.
+- **Realtime poll rates**: `RT_INTERVAL_<REGION>` (for example `RT_INTERVAL_WEL=15s`) overrides a region's shortest time between feed requests. Don't go below 17.78 s for `AT` (weekly quota).
 - **API testing**: the `Yaak/` folder holds a request collection matching the current routes.
+
+### Profiling
+
+Idle CPU should be 1-2% of a core. If it isn't:
+
+1. Start the backend with `PPROF_ADDR=127.0.0.1:6060` (off by default, separate from the public port). In Docker, use `PPROF_ADDR=0.0.0.0:6060` and publish it to the host's loopback only: `-p 127.0.0.1:6060:6060`.
+2. CPU: `go tool pprof -top -cum 'http://127.0.0.1:6060/debug/pprof/profile?seconds=60'`. Mostly `runtime.gcBgMarkWorker` means the GC is the problem, so look at the heap next.
+3. Heap: `go tool pprof -top 'http://127.0.0.1:6060/debug/pprof/heap?gc=1'`. Compare the total with `GOMEMLIMIT`.
+4. GC rate: run with `GODEBUG=gctrace=1`. Idle should be about one GC a minute, not several a second.
+
+Test with at least one row in `stops` or `route_subscriptions` in `notifications.db`; without one the subscriber scans don't run and the profile looks better than production.
 
 ### Data-source quirks to remember
 

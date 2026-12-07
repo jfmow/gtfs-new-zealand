@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"log"
 	"math"
 	"net/http"
 	"os"
@@ -256,6 +257,17 @@ func SetupNotificationsRoutes(primaryRoute *echo.Group, gtfsData gtfs.Database, 
 		}
 	})
 
+	// Replaced with an empty lookup whenever the static feed is refreshed.
+	alertStops, err := gtfs.GenerateACache(func() (*alertStopLookup, error) {
+		return newAlertStopLookup(
+			func(id string) ([]gtfs.Stop, error) { return gtfsData.GetStopsByRouteId(id) },
+			func(id string) ([]gtfs.Route, error) { return gtfsData.GetRoutesByStopId(id) },
+		), nil
+	}, gtfs.Identity[*alertStopLookup], nil, gtfsData)
+	if err != nil {
+		log.Fatal(err)
+	}
+
 	//Check realtime alerts
 	c.AddFunc("@every 00h00m30s", func() {
 		now := time.Now().In(localTimeZone)
@@ -267,7 +279,7 @@ func SetupNotificationsRoutes(primaryRoute *echo.Group, gtfsData gtfs.Database, 
 				}
 				alerts, err := realtime.GetAlerts()
 				if err == nil {
-					notificationDB.NotifyAlerts(alerts, gtfsData, parentStopsCache)
+					notificationDB.NotifyAlerts(alerts, parentStopsCache, alertStops())
 				}
 			}
 		}
