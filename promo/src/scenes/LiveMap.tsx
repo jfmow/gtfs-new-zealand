@@ -5,7 +5,7 @@ import { D } from "../timeline"
 import { copySpot, ease, FadeUp, LiveDot, Phone, PhoneSpot, RevealLines, spring, StatusBar } from "../ui"
 import { VERTICAL } from "../format"
 import { C, GlassButton, RouteBadge, StopMarker, T, TabBar, VehicleTag, font, type Mode, type RouteName } from "../app-ui"
-import map from "../map-data.json"
+import { BaseMap, map, MapCredit } from "./map-base"
 
 // The Map tab in Vehicles mode over central Auckland: Devonport and the harbour
 // at the top, the city centre, then Parnell and Newmarket. The base map is
@@ -96,7 +96,7 @@ export function LiveMap(_: SceneProps) {
                     className="headline"
                     style={{ marginTop: 28 }}
                     delay={D + 0.3}
-                    lines={["Watch it all", <span className="grad-text">move.</span>]}
+                    lines={["Watch it all", <span className="accent">move.</span>]}
                 />
                 <FadeUp delay={D + 0.7} className="sub" style={{ marginTop: 36, width: 680 }}>
                     Every train, bus and ferry, live on the map. See where it really is, not where the timetable says.
@@ -107,20 +107,11 @@ export function LiveMap(_: SceneProps) {
 }
 
 function MapScreen() {
-    const { base } = map
     const fade = (delay: number) => ({ initial: { opacity: 0 }, animate: { opacity: 1 }, transition: { duration: 0.6, delay } })
     return (
         <div style={{ position: "absolute", inset: 0 }}>
             <svg width={394} height={854} style={{ position: "absolute", inset: 0 }}>
-                <motion.path d={base.park} fill="#cfe8c4" {...fade(D + 0.2)} />
-                <motion.path d={base.minor} stroke="#ffffff" strokeWidth={1.3} fill="none" strokeLinecap="round" {...fade(D + 0.25)} />
-                <motion.g {...fade(D + 0.3)}>
-                    <path d={base.major} stroke="#ddd6ca" strokeWidth={5} fill="none" strokeLinecap="round" strokeLinejoin="round" />
-                    <path d={base.major} stroke="#ffffff" strokeWidth={3.4} fill="none" strokeLinecap="round" strokeLinejoin="round" />
-                    <path d={base.motorway} stroke="#e8b54d" strokeWidth={6} fill="none" strokeLinecap="round" strokeLinejoin="round" />
-                    <path d={base.motorway} stroke="#fcd97f" strokeWidth={4.2} fill="none" strokeLinecap="round" strokeLinejoin="round" />
-                </motion.g>
-                <path d={base.water} fill="#a9d3f2" />
+                <BaseMap fade={D + 0.5} />
 
                 {/* Route lines, in the feed's colours: rail bold, buses fine, ferries dashed */}
                 {DRAWN.map((key, i) => {
@@ -138,25 +129,7 @@ function MapScreen() {
                     return <motion.path key={key} d={r.d} stroke={r.color} strokeOpacity={0.75} strokeWidth={2.4} fill="none" strokeLinecap="round" strokeLinejoin="round" {...draw} />
                 })}
 
-                {base.labels.map((s, i) => (
-                    <motion.text
-                        key={s.name}
-                        x={s.x}
-                        y={s.y}
-                        textAnchor="middle"
-                        fill="#7d838a"
-                        stroke="#f2efe9"
-                        strokeWidth={3}
-                        paintOrder="stroke"
-                        style={{ ...font.semibold, fontSize: 9.5, letterSpacing: "0.1em" }}
-                        {...fade(D + 0.8 + i * 0.06)}
-                    >
-                        {s.name}
-                    </motion.text>
-                ))}
-                <text x={14} y={752} fill="#8a8f96" style={{ ...font.medium, fontSize: 8 }}>
-                    © OpenStreetMap
-                </text>
+                <MapCredit x={14} y={752} />
             </svg>
 
             {map.stops.map((s, i) => {

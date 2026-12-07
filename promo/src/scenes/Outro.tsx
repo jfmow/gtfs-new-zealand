@@ -14,7 +14,7 @@ export function Outro(_: SceneProps) {
                     width: 1400,
                     height: 1400,
                     borderRadius: "50%",
-                    background: "radial-gradient(circle, rgba(255,47,109,0.16), rgba(242,138,26,0.08) 40%, transparent 65%)",
+                    background: "radial-gradient(circle, rgba(23,58,42,0.09), transparent 65%)",
                 }}
                 initial={{ scale: 0.3, opacity: 0 }}
                 animate={{ scale: 1, opacity: 1 }}
@@ -25,14 +25,14 @@ export function Outro(_: SceneProps) {
                     src="./app-icon.png"
                     width={200}
                     height={200}
-                    style={{ borderRadius: 200 * 0.2237, boxShadow: "0 30px 80px rgba(255,47,109,0.35)" }}
+                    style={{ borderRadius: 200 * 0.2237, boxShadow: "0 30px 80px rgba(13,26,18,0.2)" }}
                     initial={{ scale: 0, rotate: 30, y: 40 }}
                     animate={{ scale: 1, rotate: 0, y: 0 }}
                     transition={{ ...spring, stiffness: 200, damping: 13, delay: D + 0.1 }}
                 />
                 <span className="mask" style={{ marginTop: 28 }}>
                     <motion.div
-                        style={{ fontSize: 230, fontWeight: 400, letterSpacing: "0.02em", lineHeight: 0.9 }}
+                        style={{ fontSize: 180, fontWeight: 700, letterSpacing: "-0.04em", lineHeight: 1.1 }}
                         initial={{ y: "110%" }}
                         animate={{ y: "0%" }}
                         transition={{ duration: 0.9, ease, delay: D + 0.45 }}
@@ -42,12 +42,12 @@ export function Outro(_: SceneProps) {
                 </span>
                 <span className="mask" style={{ marginTop: 18 }}>
                     <motion.div
-                        style={{ fontSize: 76, fontWeight: 400, letterSpacing: "0.04em", lineHeight: 1 }}
+                        style={{ fontSize: 56, fontWeight: 600, letterSpacing: "-0.02em", lineHeight: 1.2 }}
                         initial={{ y: "110%" }}
                         animate={{ y: "0%" }}
                         transition={{ duration: 0.9, ease, delay: D + 0.65 }}
                     >
-                        Get there <span className="grad-text">on time.</span>
+                        Get there <span className="accent">on time.</span>
                     </motion.div>
                 </span>
                 <div style={{ display: "flex", gap: 16, marginTop: 56 }}>
@@ -58,9 +58,9 @@ export function Outro(_: SceneProps) {
                                 padding: "14px 30px",
                                 borderRadius: 99,
                                 border: "2px solid rgba(13,26,18,0.2)",
-                                fontSize: 36,
-                                fontWeight: 400,
-                                letterSpacing: "0.06em",
+                                fontSize: 28,
+                                fontWeight: 600,
+                                letterSpacing: "-0.01em",
                                 background: i === 0 ? "var(--fg)" : "transparent",
                                 color: i === 0 ? "var(--bg)" : "var(--fg)",
                             }}

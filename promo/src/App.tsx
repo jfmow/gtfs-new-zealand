@@ -104,7 +104,7 @@ function SceneHost({
     )
 }
 
-/** A train-coloured band that sweeps across every cut. */
+/** A band in the app's green that sweeps across every cut. */
 function Wipe() {
     return (
         <motion.div
@@ -125,11 +125,10 @@ function Wipe() {
             exit={{ opacity: 0, transition: { duration: 0 } }}
             transition={{ duration: 0.9, ease: [0.76, 0, 0.24, 1] }}
         >
-            <div style={{ width: 90, background: "var(--cyan)" }} />
-            <div style={{ width: 40 }} />
-            <div style={{ width: 160, background: "var(--orange)" }} />
-            <div style={{ flex: 1, background: "linear-gradient(90deg, var(--pink), #c81f5a 60%, var(--purple))" }} />
-            <div style={{ width: 160, background: "var(--lilac)" }} />
+            <div style={{ width: 70, background: "var(--muted-bg)" }} />
+            <div style={{ width: 30 }} />
+            <div style={{ flex: 1, background: "var(--primary)" }} />
+            <div style={{ width: 120, background: "var(--muted-bg)" }} />
         </motion.div>
     )
 }

@@ -4,7 +4,9 @@ import { useRef, useState } from "react"
 import { MotionGlobalConfig, processFrame } from "motion/react"
 import { App } from "./App"
 import { TOTAL } from "./timeline"
-import "@fontsource/bebas-neue"
+import "@fontsource/figtree/500.css"
+import "@fontsource/figtree/600.css"
+import "@fontsource/figtree/700.css"
 import "./styles.css"
 
 // ?render puts Motion on a clock the renderer drives one frame at a time,
@@ -24,7 +26,7 @@ if (render) {
         __PROMO_DURATION: TOTAL,
         // Fonts load only once text uses them; load them all before the first frame.
         __fontsReady: Promise.all(
-            ['400 10px "Bebas Neue"', '400 10px Geist', '500 10px Geist', '600 10px Geist', '700 10px Geist', '500 10px "Geist Mono"'].map((f) =>
+            ['500 10px Figtree', '600 10px Figtree', '700 10px Figtree', '400 10px Geist', '500 10px Geist', '600 10px Geist', '700 10px Geist', '500 10px "Geist Mono"'].map((f) =>
                 document.fonts.load(f),
             ),
         ),

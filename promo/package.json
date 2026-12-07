@@ -14,7 +14,7 @@
     "audit:vertical": "npm run build && node audit.mjs --min 0.25 --format vertical"
   },
   "dependencies": {
-    "@fontsource/bebas-neue": "^5.3.1",
+    "@fontsource/figtree": "^5.3.1",
     "lucide-react": "^1.88.0",
     "motion": "^15.0.1",
     "react": "^19.3.1",

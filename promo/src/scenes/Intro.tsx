@@ -17,7 +17,7 @@ export function Intro(_: SceneProps) {
                         width: 260,
                         height: 260,
                         borderRadius: "50%",
-                        border: "3px solid var(--pink)",
+                        border: "3px solid var(--primary)",
                     }}
                     initial={{ scale: 0.6, opacity: 0 }}
                     animate={{ scale: [0.6, 3.4], opacity: [0, 0.7, 0] }}
@@ -36,7 +36,7 @@ export function Intro(_: SceneProps) {
                     src="./app-icon.png"
                     width={260}
                     height={260}
-                    style={{ display: "block", borderRadius: 260 * 0.2237, boxShadow: "0 30px 80px rgba(255,47,109,0.3)" }}
+                    style={{ display: "block", borderRadius: 260 * 0.2237, boxShadow: "0 30px 80px rgba(13,26,18,0.18)" }}
                     initial={{ scale: 0, rotate: -40 }}
                     animate={{ scale: 1, rotate: 0 }}
                     transition={{ ...spring, stiffness: 180, damping: 14, delay: 0.2 }}
@@ -52,10 +52,10 @@ export function Intro(_: SceneProps) {
                             <motion.span
                                 key={i}
                                 style={{
-                                    fontSize: 250,
-                                    fontWeight: 400,
-                                    letterSpacing: "0.02em",
-                                    lineHeight: 1,
+                                    fontSize: VERTICAL ? 170 : 210,
+                                    fontWeight: 700,
+                                    letterSpacing: "-0.04em",
+                                    lineHeight: 1.15,
                                     display: "inline-block",
                                 }}
                                 initial={{ y: 120, opacity: 0 }}
@@ -71,12 +71,12 @@ export function Intro(_: SceneProps) {
 
             <motion.div
                 className="sub"
-                style={{ position: "absolute", top: VERTICAL ? 1300 : 760, fontSize: VERTICAL ? 48 : 56, letterSpacing: "0.06em", color: "var(--fg)", opacity: 0.8 }}
+                style={{ position: "absolute", top: VERTICAL ? 1300 : 760, fontSize: VERTICAL ? 38 : 44, fontWeight: 600, letterSpacing: "-0.01em", color: "var(--fg)", opacity: 0.8 }}
                 initial={{ opacity: 0, y: 20, filter: "blur(8px)" }}
                 animate={{ opacity: 0.85, y: 0, filter: "blur(0px)" }}
                 transition={{ duration: 0.8, ease, delay: 2.2 }}
             >
-                Every train, bus and ferry. <span className="grad-text">Live.</span>
+                Every train, bus and ferry. <span className="accent">Live.</span>
             </motion.div>
         </div>
     )

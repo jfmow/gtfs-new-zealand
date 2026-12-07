@@ -15,7 +15,7 @@ export function Background({ seconds }: { seconds: MotionValue<number> }) {
                     width: 1100,
                     height: 1100,
                     borderRadius: "50%",
-                    background: "radial-gradient(circle, rgba(255,47,109,0.13), transparent 65%)",
+                    background: "radial-gradient(circle, rgba(23,58,42,0.07), transparent 65%)",
                     left: -200,
                     top: -300,
                 }}
@@ -28,7 +28,7 @@ export function Background({ seconds }: { seconds: MotionValue<number> }) {
                     width: 1200,
                     height: 1200,
                     borderRadius: "50%",
-                    background: "radial-gradient(circle, rgba(10,162,224,0.12), transparent 65%)",
+                    background: "radial-gradient(circle, rgba(37,99,235,0.06), transparent 65%)",
                     right: -300,
                     bottom: -500,
                 }}
@@ -165,7 +165,7 @@ export function Phone({
                 padding: 13,
                 background: "linear-gradient(145deg, #2c3a33, #0b110e 40%, #1c2722)",
                 boxShadow:
-                    "0 60px 120px -30px rgba(13,26,18,0.35), 0 0 0 2px #3a4a42 inset, 0 30px 80px rgba(255,47,109,0.10)",
+                    "0 60px 120px -30px rgba(13,26,18,0.35), 0 0 0 2px #3a4a42 inset",
                 ...style,
             }}
         >
@@ -178,6 +178,7 @@ export function Phone({
                     overflow: "hidden",
                     background: screen,
                     fontFamily: "var(--font)",
+                    fontFeatureSettings: '"ss01", "cv11", "tnum"',
                 }}
             >
                 {children}

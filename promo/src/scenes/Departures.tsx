@@ -54,7 +54,7 @@ export function Departures({ local }: SceneProps) {
                     className="headline"
                     style={{ marginTop: 28 }}
                     delay={D + 0.1}
-                    lines={["Know when it's", <span className="grad-text">really coming.</span>]}
+                    lines={["Know when it's", <span className="accent">really coming.</span>]}
                 />
                 <FadeUp delay={D + 0.5} className="sub" style={{ marginTop: 36, width: 760 }}>
                     Live countdowns for every train, bus and ferry you take, right on your home screen.

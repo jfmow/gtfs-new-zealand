@@ -8,7 +8,7 @@ export const SCENES = [
     { id: "hook", dur: 4 },
     { id: "departures", dur: 6 },
     { id: "map", dur: 6 },
-    { id: "planner", dur: 6 },
+    { id: "planner", dur: 10 },
     { id: "lock", dur: 6 },
     { id: "regions", dur: 4 },
     { id: "outro", dur: 4 },

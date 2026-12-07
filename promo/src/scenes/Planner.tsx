@@ -1,9 +1,10 @@
-import { motion, useTransform } from "motion/react"
+import { AnimatePresence, motion, useTransform } from "motion/react"
 import { AlarmClock, ArrowRight, ArrowUpDown, Bookmark, ChevronDown, Clock, Search, Settings, SlidersHorizontal } from "lucide-react"
 import type { SceneProps } from "../App"
 import { D } from "../timeline"
 import { copySpot, ease, FadeUp, Phone, PhoneSpot, RevealLines, RISE, spring, StatusBar, useAfter } from "../ui"
 import { Badge, C, GlassButton, LegBar, T, TabBar, type Leg } from "../app-ui"
+import { JourneyDetail, Tracker } from "./journey-screens"
 
 type Plan = { total: string; leaveIn: string; leave: string; arrive: string; transfers: number; legs: Leg[] }
 
@@ -18,9 +19,17 @@ const PLANS: Plan[] = [
 const DEST = "Devonport"
 const TYPE_AT = D + 0.9
 export const RESULTS_AT = D + 1.75
-export const TAP_AT = D + 3.9
+/** Tap the first plan: its Journey screen slides in. */
+export const TAP_AT = D + 3.0
+export const DETAIL_AT = TAP_AT + 0.15
+/** Tap "Start this journey": the live tracker opens. */
+export const START_AT = D + 4.9
+export const TRACK_AT = START_AT + 0.15
+/** iOS's push: the new screen slides in from the right. */
+const push = { initial: { x: 394 }, animate: { x: 0 }, transition: { duration: 0.5, ease: [0.32, 0.72, 0, 1] } } as const
 
 export function Planner({ local }: SceneProps) {
+    const tracking = useAfter(local, TRACK_AT)
     return (
         <div className="layer">
             <div style={copySpot({ left: 170, top: 330, width: 820 })}>
@@ -31,10 +40,16 @@ export function Planner({ local }: SceneProps) {
                     className="headline"
                     style={{ marginTop: 28 }}
                     delay={D + 0.1}
-                    lines={["Plan it in", <span className="grad-text">one tap.</span>]}
+                    lines={["Plan it in", <span className="accent">one tap.</span>]}
                 />
-                <FadeUp delay={D + 0.5} className="sub" style={{ marginTop: 36, width: 680 }}>
-                    Trains, buses, ferries and walks, ranked by what actually gets you there first.
+                <FadeUp delay={D + 0.5} style={{ marginTop: 36, display: "grid" }}>
+                    {/* The line under the headline changes once the journey starts */}
+                    <motion.div className="sub" style={{ gridArea: "1 / 1", width: 680 }} animate={{ opacity: tracking ? 0 : 1 }} transition={{ duration: 0.4 }}>
+                        Trains, buses, ferries and walks, ranked by what actually gets you there first.
+                    </motion.div>
+                    <motion.div className="sub" style={{ gridArea: "1 / 1", width: 680 }} initial={{ opacity: 0 }} animate={{ opacity: tracking ? 1 : 0 }} transition={{ duration: 0.4, delay: 0.2 }}>
+                        Then start it, and follow every step live, from the walk to the wharf.
+                    </motion.div>
                 </FadeUp>
             </div>
 
@@ -58,6 +73,8 @@ function PlannerScreen({ local }: SceneProps) {
     const typed = useTransform(local, (s) => DEST.slice(0, Math.max(0, Math.floor((s - TYPE_AT) / 0.07))))
     const empty = !useAfter(local, TYPE_AT + 0.07)
     const pressed = useAfter(local, TAP_AT)
+    const detail = useAfter(local, DETAIL_AT)
+    const track = useAfter(local, TRACK_AT)
 
     return (
         <div style={{ paddingTop: 59 }}>
@@ -127,6 +144,19 @@ function PlannerScreen({ local }: SceneProps) {
             </div>
 
             <TabBar selected="Planner" />
+
+            <AnimatePresence>
+                {detail && (
+                    <motion.div style={{ position: "absolute", inset: 0, zIndex: 7, boxShadow: "-10px 0 30px rgba(13,26,18,0.12)" }} {...push}>
+                        <JourneyDetail pressAt={START_AT - DETAIL_AT} />
+                    </motion.div>
+                )}
+                {track && (
+                    <motion.div style={{ position: "absolute", inset: 0, zIndex: 8, boxShadow: "-10px 0 30px rgba(13,26,18,0.12)" }} {...push}>
+                        <Tracker local={local} at={TRACK_AT} />
+                    </motion.div>
+                )}
+            </AnimatePresence>
         </div>
     )
 }

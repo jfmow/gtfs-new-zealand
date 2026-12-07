@@ -17,8 +17,8 @@ const GAP = 14
 const CARS = CAR * 4 + GAP * 3
 /** The streaks trail this far behind the last car. */
 const STREAKS = 900
-/** The train runs along the line "again." is on. */
-const TRAIN_TOP = VERTICAL ? 1050 : 600
+/** The train's height: it runs centred on the line "again." is on (measured once the type has loaded). */
+const TRAIN_H = 210
 const TRAIN_START = 2000 // fully off the right edge
 const TRAIN_END = -(CARS + GAP + STREAKS + 100) // fully off the left edge, streaks too
 
@@ -31,6 +31,21 @@ export function Hook({ local }: SceneProps) {
     // "again." shows only where the last car has already passed.
     const slot = SLOT[useStep(local, SLOT_AT) + 1]
     const clip = useTransform(x, (v) => `inset(0 0 0 ${Math.max(0, v + CARS)}px)`)
+    const again = useRef<HTMLSpanElement>(null)
+    const [trainTop, setTrainTop] = useState(VERTICAL ? 1000 : 500)
+    useLayoutEffect(() => {
+        const measure = () => {
+            const el = again.current
+            const layer = el?.closest(".layer") as HTMLElement | null
+            if (!el || !layer) return
+            const r = el.getBoundingClientRect()
+            const lr = layer.getBoundingClientRect()
+            const k = lr.height / layer.offsetHeight // the preview scales the stage
+            setTrainTop((r.top - lr.top + r.height / 2) / k - TRAIN_H / 2)
+        }
+        measure()
+        document.fonts.ready.then(measure)
+    }, [])
 
     return (
         <div className="layer">
@@ -38,9 +53,9 @@ export function Hook({ local }: SceneProps) {
                 <Words show="lead" slot={slot} />
             </div>
             <motion.div className="layer" style={{ display: "grid", placeItems: "center", clipPath: clip }}>
-                <Words show="again" slot={slot} />
+                <Words show="again" slot={slot} againRef={again} />
             </motion.div>
-            <SideTrain x={x} />
+            <SideTrain x={x} top={trainTop} />
         </div>
     )
 }
@@ -51,7 +66,7 @@ export function Hook({ local }: SceneProps) {
  * measured per word and animated, so the line re-centres smoothly and both
  * copies stay in step.
  */
-function Words({ show, slot }: { show: "lead" | "again"; slot: string }) {
+function Words({ show, slot, againRef }: { show: "lead" | "again"; slot: string; againRef?: React.Ref<HTMLSpanElement> }) {
     const lead = show === "lead"
     const hide = (on: boolean) => ({ opacity: on ? 1 : 0 })
     const measure = useRef<HTMLSpanElement>(null)
@@ -71,12 +86,12 @@ function Words({ show, slot }: { show: "lead" | "again"; slot: string }) {
                 flexWrap: "wrap",
                 justifyContent: "center",
                 // 9:16 stacks the line in three: NEVER MISS / YOUR TRAIN / AGAIN.
-                gap: VERTICAL ? "0 40px" : "0 48px",
+                gap: VERTICAL ? "0 36px" : "0 46px",
                 width: VERTICAL ? 940 : 1600,
-                fontSize: VERTICAL ? 220 : 290,
-                fontWeight: 400,
-                letterSpacing: "0.01em",
-                lineHeight: 0.92,
+                fontSize: VERTICAL ? 150 : 190,
+                fontWeight: 700,
+                letterSpacing: "-0.04em",
+                lineHeight: 1.08,
             }}
         >
             <span ref={measure} aria-hidden style={{ position: "absolute", visibility: "hidden", whiteSpace: "nowrap" }}>
@@ -101,7 +116,7 @@ function Words({ show, slot }: { show: "lead" | "again"; slot: string }) {
             {/* The slot: each mode rolls up out of the mask as the next rolls in */}
             <motion.span
                 className="mask"
-                style={{ ...hide(lead), position: "relative", height: "0.92em", flex: "none" }}
+                style={{ ...hide(lead), position: "relative", height: "1.26em", marginBottom: "-0.18em", flex: "none" }}
                 initial={false}
                 animate={{ width: widths[slot] ?? "auto" }}
                 transition={{ duration: 0.22, ease }}
@@ -109,7 +124,7 @@ function Words({ show, slot }: { show: "lead" | "again"; slot: string }) {
                 <AnimatePresence initial={false}>
                     <motion.span
                         key={slot}
-                        className={slot === "ride" ? "grad-text" : undefined}
+                        className={slot === "ride" ? "accent" : undefined}
                         style={{ position: "absolute", left: 0, top: 0, display: "inline-block", whiteSpace: "nowrap", paddingRight: slot === "ride" ? 10 : 0 }}
                         initial={slot === "train" ? (lead ? { y: "105%", rotate: 6 } : false) : { y: "105%" }}
                         animate={{ y: "0%", rotate: 0 }}
@@ -121,7 +136,7 @@ function Words({ show, slot }: { show: "lead" | "again"; slot: string }) {
                 </AnimatePresence>
             </motion.span>
             <span className="mask" style={hide(!lead)}>
-                <span className="grad-text" style={{ display: "inline-block", paddingRight: 10 }}>
+                <span ref={againRef} className="accent" style={{ display: "inline-block", paddingRight: 10 }}>
                     again.
                 </span>
             </span>
@@ -130,13 +145,13 @@ function Words({ show, slot }: { show: "lead" | "again"; slot: string }) {
 }
 
 /** A four-car train that tears across the frame and leaves "again." behind it. */
-function SideTrain({ x }: { x: MotionValue<number> }) {
+function SideTrain({ x, top }: { x: MotionValue<number>; top: number }) {
     const cars = [0, 1, 2, 3]
     return (
         <motion.div
             style={{
                 position: "absolute",
-                top: TRAIN_TOP,
+                top,
                 left: 0,
                 display: "flex",
                 alignItems: "flex-end",
@@ -161,8 +176,8 @@ function SideTrain({ x }: { x: MotionValue<number> }) {
                             height: i % 2 ? 4 : 8,
                             width: STREAKS - i * 140,
                             borderRadius: 4,
-                            background: `linear-gradient(90deg, ${i % 2 ? "var(--cyan)" : "var(--pink)"}, transparent)`,
-                            opacity: 0.7,
+                            background: `linear-gradient(90deg, ${i % 2 ? "var(--muted)" : "var(--primary)"}, transparent)`,
+                            opacity: 0.35,
                         }}
                     />
                 ))}
@@ -179,7 +194,7 @@ function Car({ cab }: { cab: boolean }) {
                 width: CAR,
                 height: 210,
                 borderRadius: cab ? "120px 22px 22px 40px" : 22,
-                background: "linear-gradient(180deg, var(--lilac) 0 46%, var(--pink) 46% 100%)",
+                background: "linear-gradient(180deg, var(--muted-bg) 0 46%, var(--primary) 46% 100%)",
                 overflow: "hidden",
                 flex: "none",
             }}
@@ -192,8 +207,8 @@ function Car({ cab }: { cab: boolean }) {
                             flex: 1,
                             height: 54,
                             borderRadius: 12,
-                            background: "linear-gradient(180deg, #8fe0ff, var(--cyan))",
-                            border: "5px solid #6c6577",
+                            background: "linear-gradient(180deg, #4b6b5b, var(--primary))",
+                            border: "5px solid #c9d6cc",
                         }}
                     />
                 ))}
@@ -208,8 +223,8 @@ function Car({ cab }: { cab: boolean }) {
                             width: 80,
                             height: 60,
                             borderRadius: "40px 10px 10px 10px",
-                            background: "linear-gradient(180deg, #8fe0ff, var(--cyan))",
-                            border: "5px solid #6c6577",
+                            background: "linear-gradient(180deg, #4b6b5b, var(--primary))",
+                            border: "5px solid #c9d6cc",
                         }}
                     />
                     <div
@@ -220,8 +235,8 @@ function Car({ cab }: { cab: boolean }) {
                             width: 46,
                             height: 22,
                             borderRadius: 10,
-                            background: "var(--orange)",
-                            boxShadow: "0 0 30px 10px rgba(255,154,46,0.6)",
+                            background: "#f6f9f6",
+                            boxShadow: "0 0 24px 6px rgba(246,249,246,0.5)",
                         }}
                     />
                 </>

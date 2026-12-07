@@ -21,7 +21,7 @@ export function LockScreen({ local }: SceneProps) {
                     className="headline"
                     style={{ marginTop: 28 }}
                     delay={D + 0.1}
-                    lines={["Live on your", <span className="grad-text">Lock Screen.</span>]}
+                    lines={["Live on your", <span className="accent">Lock Screen.</span>]}
                 />
                 <FadeUp delay={D + 0.5} className="sub" style={{ marginTop: 36, width: 700 }}>
                     Stops to go at a glance, and a nudge when it's time to get off.

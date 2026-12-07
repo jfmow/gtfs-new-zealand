@@ -18,10 +18,12 @@ text by its actual letter shapes. `--min 0.25` hides problems shorter than a
 quarter-second, which are the deliberate reveals (text rising out of a mask, a
 number flipping). Vehicles driving off the edge of the map are expected too.
 
-## Type
+## Type and colour
 
-The video's own type is Bebas Neue (`@fontsource/bebas-neue`, SIL Open Font
-License). The phone screens keep the app's Geist so they look like the app.
+The video's own type is Figtree (`@fontsource/figtree`, SIL Open Font License). The
+phone screens keep the app's Geist so they look like the app. Colours are the app's
+light palette only: its dark green for the wipe, the train and labels, its "live" blue
+for emphasis, and its greys.
 
 `npm run render -- --fps 60` renders at 60 fps. `node render.mjs --frames 0,120,400`
 writes stills instead, which is quicker for checking a change.
@@ -42,7 +44,8 @@ writes stills instead, which is quicker for checking a change.
   type scale, route badges, glass buttons, chips, leg bar, map markers and tab bar,
   copied from `mobile/src/theme` and `mobile/src/components`. The screens are the Home
   tab (saved train, ferry and bus stops as `MiniBoard`s), the Map tab (trains, buses
-  and harbour ferries), the Planner tab (`PlanCard`, a ferry trip to Devonport) and the trip Live
+  and harbour ferries), the Planner tab (`PlanCard`, a ferry trip to Devonport), whose first plan opens the
+  Journey screen (`journey-detail.tsx`) and then the live tracker (`journey/track/[id].tsx`), and the trip Live
   Activity (`targets/widgets/TripLiveActivity.swift`). Departure times are made up,
   but route names and colours are the real ones from Auckland Transport's feed (routes
   the feed gives no colour show in the app's grey).
@@ -56,12 +59,12 @@ the machine's speed.
 ## Sound
 
 `audio/synth.mjs` synthesises the whole soundtrack in plain Node: no samples, so there's
-nothing to license. It's a 120 BPM electronic track in A minor (Am–F–C–G) that builds
-through the intro and hook, drops at the first app scene and resolves to C on the
-logo, plus sound effects tied to the picture: a whoosh on every wipe, the train going
-past (with a Doppler drop and rail clatter), typing, pops, the tap and the
-notification chime. It reads scene starts from `src/timeline.ts`, so retiming a scene
-moves its sounds too. The mix is normalised to about −14 LUFS.
+nothing to license. It's a calm, half-time groove at 120 BPM: soft electric-piano chords
+over a C–Am–F–G loop, a round bass, shaker and a light kick, resolving to C on the
+logo. Sound effects follow the picture, kept gentle: a soft whoosh on every wipe, the
+train going past, typing, the taps, the journey screens sliding in and the
+notification chimes. It reads scene starts from `src/timeline.ts`, so retiming a scene
+moves its sounds too. The mix is normalised to about −16 LUFS.
 
 Playwright isn't a dependency: install it (`npm i -D playwright && npx playwright install chromium`)
 if it's not already on the machine.
