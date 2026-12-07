@@ -7,7 +7,7 @@ import {
     useTransform,
     type MotionValue,
 } from "motion/react"
-import { SCENES, STARTS, TOTAL } from "./timeline"
+import { SCENES, STARTS, TOTAL, WIPE } from "./timeline"
 import { H, VERTICAL, W } from "./format"
 import { Background } from "./ui"
 import { Intro } from "./scenes/Intro"
@@ -112,7 +112,7 @@ function Wipe() {
                 position: "absolute",
                 top: -200,
                 left: 0,
-                width: 3000,
+                width: 4500,
                 height: H + 400,
                 display: "flex",
                 skewX: -14,
@@ -120,10 +120,11 @@ function Wipe() {
                 pointerEvents: "none",
             }}
             // The band is skewed, so it travels far enough that its slanted edges clear the frame.
-            initial={{ x: VERTICAL ? -3600 : -3300 }}
+            initial={{ x: VERTICAL ? -5100 : -4800 }}
             animate={{ x: VERTICAL ? 1600 : 2300 }}
             exit={{ opacity: 0, transition: { duration: 0 } }}
-            transition={{ duration: 0.9, ease: [0.76, 0, 0.24, 1] }}
+            // It starts a beat late and moves fast, so it still covers the frame at the cut (0.45 s in).
+            transition={{ duration: WIPE.duration, delay: WIPE.delay, ease: [0.76, 0, 0.24, 1] }}
         >
             <div style={{ width: 70, background: "var(--muted-bg)" }} />
             <div style={{ width: 30 }} />

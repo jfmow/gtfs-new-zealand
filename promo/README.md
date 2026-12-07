@@ -39,14 +39,16 @@ writes stills instead, which is quicker for checking a change.
 - `src/App.tsx`: the stage, the scene switcher and the train-coloured wipe between scenes.
 - `src/scenes/`: one file per scene (intro, hook, departures, live map, planner,
   Lock Screen, regions, outro).
-- `src/ui.tsx`: the phone mockup, text reveals and other shared pieces.
+- `src/ui.tsx`: the phone mockup (the iPhone 16 frame, `public/iphone-16.png`, over a
+  394×854 screen), text reveals and other shared pieces.
 - `src/app-ui.tsx`: the app's own look for the phone screens: the light palette,
   type scale, route badges, glass buttons, chips, leg bar, map markers and tab bar,
   copied from `mobile/src/theme` and `mobile/src/components`. The screens are the Home
   tab (saved train, ferry and bus stops as `MiniBoard`s), the Map tab (trains, buses
-  and harbour ferries), the Planner tab (`PlanCard`, a ferry trip to Devonport), whose first plan opens the
+  and harbour ferries), the Planner tab (`PlanCard`, Kingsland to AUT City Campus on the 22N bus), whose first plan opens the
   Journey screen (`journey-detail.tsx`) and then the live tracker (`journey/track/[id].tsx`), and the trip Live
-  Activity (`targets/widgets/TripLiveActivity.swift`). Departure times are made up,
+  Activity (`targets/widgets/TripLiveActivity.swift`) on the same 22N trip, with the Lock Screen
+  clock ticking a minute on at every stop. Departure times are made up,
   but route names and colours are the real ones from Auckland Transport's feed (routes
   the feed gives no colour show in the app's grey).
 - `public/fonts`, `public/app-icon.png`: Geist and the app icon, from `mobile/assets`.
@@ -72,7 +74,8 @@ if it's not already on the machine.
 ## The map
 
 The live-map scene is real central Auckland. `npm run map` (Python, with
-`pip install shapely mapbox-vector-tile`) rebuilds `src/map-data.json`. It takes water,
+`pip install shapely mapbox-vector-tile`) rebuilds `src/map-data.json`, and
+`src/journey-map.json`: Kingsland to the city, in its own frame, for the 22N journey. It takes water,
 parks, roads and suburb names from OpenStreetMap, as OpenMapTiles vector tiles from
 OpenFreeMap. The route lines and stops are the busiest shape of each route in Auckland
 Transport's GTFS feed, downloaded from gtfs.at.govt.nz (or pass a feed's zip). Everything

@@ -3,7 +3,9 @@ import { motion, useMotionValueEvent, useTransform, type MotionValue } from "mot
 import { V_PHONE, V_TEXT, VERTICAL } from "./format"
 
 export const ease = [0.22, 1, 0.36, 1] as const
-export const spring = { type: "spring", stiffness: 260, damping: 24 } as const
+export const spring = { type: "spring", stiffness: 320, damping: 26 } as const
+/** A phone rising into its spot. */
+export const rise = { type: "spring", stiffness: 150, damping: 22 } as const
 
 export function Background({ seconds }: { seconds: MotionValue<number> }) {
     const drift = useTransform(seconds, (s) => -(s * 40) % 160)
@@ -77,7 +79,7 @@ export function RevealLines({
                         style={{ display: "block" }}
                         initial={{ y: "110%" }}
                         animate={{ y: "0%" }}
-                        transition={{ duration: 0.9, ease, delay: delay + i * stagger }}
+                        transition={{ duration: 0.65, ease, delay: delay + i * stagger }}
                     >
                         {line}
                     </motion.span>
@@ -106,7 +108,7 @@ export function FadeUp({
             style={style}
             initial={{ opacity: 0, y }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8, ease, delay }}
+            transition={{ duration: 0.6, ease, delay }}
         >
             {children}
         </motion.div>
@@ -146,6 +148,15 @@ export function useStep(local: MotionValue<number>, times: number[]) {
     return step
 }
 
+/**
+ * The iPhone 16 frame (public/iphone-16.png, 1359 × 2736, screen 1179 × 2556 at
+ * 90, 90) drawn over a 394 × 854 screen. The layout box stays 420 × 880 with
+ * the screen 13px in, so scenes place phones the same way; the frame spills
+ * 17px past it on every side.
+ */
+const FRAME = { scale: 394 / 1179, w: 1359, h: 2736, screen: 90 }
+const SPILL = FRAME.screen * FRAME.scale - 13
+
 export function Phone({
     children,
     style,
@@ -156,25 +167,14 @@ export function Phone({
     screen?: string
 }) {
     return (
-        <div
-            data-audit="phone"
-            style={{
-                width: 420,
-                height: 880,
-                borderRadius: 70,
-                padding: 13,
-                background: "linear-gradient(145deg, #2c3a33, #0b110e 40%, #1c2722)",
-                boxShadow:
-                    "0 60px 120px -30px rgba(13,26,18,0.35), 0 0 0 2px #3a4a42 inset",
-                ...style,
-            }}
-        >
+        <div data-audit="phone" style={{ position: "relative", width: 420, height: 880, ...style }}>
+            {/* The body's shadow, under the frame's rounded outline */}
+            <div style={{ position: "absolute", inset: -7, borderRadius: 78, boxShadow: "0 60px 120px -30px rgba(13,26,18,0.35)" }} />
             <div
                 style={{
-                    position: "relative",
-                    width: "100%",
-                    height: "100%",
-                    borderRadius: 58,
+                    position: "absolute",
+                    inset: 13,
+                    borderRadius: 55,
                     overflow: "hidden",
                     background: screen,
                     fontFamily: "var(--font)",
@@ -182,20 +182,20 @@ export function Phone({
                 }}
             >
                 {children}
-                <div
-                    style={{
-                        position: "absolute",
-                        top: 14,
-                        left: "50%",
-                        width: 124,
-                        height: 36,
-                        marginLeft: -62,
-                        borderRadius: 99,
-                        background: "#000",
-                        zIndex: 10,
-                    }}
-                />
             </div>
+            <img
+                src="/iphone-16.png"
+                alt=""
+                style={{
+                    position: "absolute",
+                    left: -SPILL,
+                    top: -SPILL,
+                    width: FRAME.w * FRAME.scale,
+                    height: FRAME.h * FRAME.scale,
+                    pointerEvents: "none",
+                    zIndex: 1,
+                }}
+            />
         </div>
     )
 }

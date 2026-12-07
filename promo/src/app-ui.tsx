@@ -44,6 +44,7 @@ export const ROUTES = {
     NX1: NO_COLOR,
     NX2: NO_COLOR,
     "814": NO_COLOR,
+    "22N": NO_COLOR,
 } as const
 export type Mode = "train" | "bus" | "ferry"
 export const MODE_ICON: Record<Mode, LucideIcon> = { train: TrainFront, bus: Bus, ferry: Ship }

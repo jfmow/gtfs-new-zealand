@@ -24,12 +24,13 @@ if (render) {
     let mounted = false
     Object.assign(window, {
         __PROMO_DURATION: TOTAL,
-        // Fonts load only once text uses them; load them all before the first frame.
-        __fontsReady: Promise.all(
-            ['500 10px Figtree', '600 10px Figtree', '700 10px Figtree', '400 10px Geist', '500 10px Geist', '600 10px Geist', '700 10px Geist', '500 10px "Geist Mono"'].map((f) =>
+        // Fonts load only once text uses them; load them all (and the phone frame) before the first frame.
+        __fontsReady: Promise.all([
+            ...['500 10px Figtree', '600 10px Figtree', '700 10px Figtree', '400 10px Geist', '500 10px Geist', '600 10px Geist', '700 10px Geist', '500 10px "Geist Mono"'].map((f) =>
                 document.fonts.load(f),
             ),
-        ),
+            Object.assign(new Image(), { src: "/iphone-16.png" }).decode(),
+        ]),
         __frame: (ms: number) => {
             if (!mounted) {
                 mounted = true

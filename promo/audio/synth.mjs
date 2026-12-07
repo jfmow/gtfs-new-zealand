@@ -4,7 +4,7 @@
 //
 //   node audio/synth.mjs
 import { writeFileSync, mkdirSync } from "node:fs"
-import { STARTS, TOTAL, D, BEAT, CUT } from "../src/timeline.ts"
+import { STARTS, TOTAL, D, BEAT, CUT, WIPE } from "../src/timeline.ts"
 
 const SR = 48000
 const LEN = Math.round(TOTAL * SR)
@@ -268,14 +268,14 @@ pop(S.departures + D + 3.0, 76, 0.5, 0.5)
 pop(S.departures + D + 3.8, 84, 0.5, 0.5) // "Now"
 for (let i = 0; i < 8; i++) pop(S.map + D + 1.1 + i * 0.05, 84 + (i % 4) * 3, 0.25, -0.5 + i * 0.05)
 pop(S.map + D + 2.1, 88, 0.45, -0.1) // callout card
-for (let i = 0; i < "Devonport".length; i++) tick(S.planner + D + 0.9 + i * 0.07 + 0.02, 0.35, 0.2, 3000 + (i % 3) * 400)
+for (let i = 0; i < "AUT City Campus".length; i++) if ("AUT City Campus"[i] !== " ") tick(S.planner + D + 0.9 + i * 0.05 + 0.02, 0.35, 0.2, 3000 + (i % 3) * 400)
 for (let i = 0; i < 3; i++) whoosh(S.planner + D + 1.6 + i * 0.12, 0.5, { gain: 0.12, from: 0.6, to: 0.4, lo: 600, hi: 2500 })
 tick(S.planner + D + 3.0, 0.6, 0.4, 1400) // tap the plan
 whoosh(S.planner + D + 3.1, 0.55, { gain: 0.18, from: 0.8, to: 0.2, lo: 400, hi: 2200 }) // Journey slides in
 tick(S.planner + D + 4.9, 0.6, 0.4, 1400) // "Start this journey"
 whoosh(S.planner + D + 5.0, 0.55, { gain: 0.18, from: 0.8, to: 0.2, lo: 400, hi: 2200 }) // the tracker
 tick(S.planner + D + 6.95, 0.35, 0.4, 2400) // countdown ticks over
-;[84, 88].forEach((m, i) => bell(S.planner + D + 7.95 + i * 0.1, m, 0.5, 0.4)) // "Your ferry is arriving"
+;[84, 88].forEach((m, i) => bell(S.planner + D + 7.95 + i * 0.1, m, 0.5, 0.4)) // "Your bus is arriving"
 whoosh(S.lock + D + 0.1, 0.8, { gain: 0.15, from: 0.5, to: 0.5, lo: 200, hi: 1500 }) // phone rises
 for (const t of [1.4, 2.2, 3.0]) tick(S.lock + D + t, 0.35, 0.5, 2800) // stops away counting down
 ;[88, 84, 91].forEach((m, i) => bell(S.lock + D + 3.1 + i * 0.11, m, 0.55, 0.5)) // notification chime
@@ -302,7 +302,7 @@ softKick(at(20), 0.6)
 ;[72, 76, 79, 84].forEach((m, i) => bell(at(20, 1) + i * 0.12, m, 0.4, -0.4 + i * 0.25))
 
 // A soft whoosh across every cut, peaking as the wipe covers the frame
-for (const st of STARTS.slice(1)) whoosh(st, 0.95, { peak: CUT + 0.02, gain: 0.35, lo: 300, hi: 2600 })
+for (const st of STARTS.slice(1)) whoosh(st + WIPE.delay, WIPE.duration + 0.05, { peak: CUT - WIPE.delay + 0.02, gain: 0.35, lo: 300, hi: 2600 })
 
 // ---------------------------------------------------------------- mixdown
 

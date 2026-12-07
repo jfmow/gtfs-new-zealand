@@ -2,22 +2,24 @@ import { AnimatePresence, motion, useTransform } from "motion/react"
 import { AlarmClock, ArrowRight, ArrowUpDown, Bookmark, ChevronDown, Clock, Search, Settings, SlidersHorizontal } from "lucide-react"
 import type { SceneProps } from "../App"
 import { D } from "../timeline"
-import { copySpot, ease, FadeUp, Phone, PhoneSpot, RevealLines, RISE, spring, StatusBar, useAfter } from "../ui"
+import { copySpot, ease, rise, FadeUp, Phone, PhoneSpot, RevealLines, RISE, spring, StatusBar, useAfter } from "../ui"
 import { Badge, C, GlassButton, LegBar, T, TabBar, type Leg } from "../app-ui"
 import { JourneyDetail, Tracker } from "./journey-screens"
 
 type Plan = { total: string; leaveIn: string; leave: string; arrive: string; transfers: number; legs: Leg[] }
 
-// Real ways from the city centre to Devonport: the ferry, the City Link to the
-// wharf then the ferry, or over the bridge on the Northern Express and the 814.
+// Real ways from Kingsland to AUT's city campus: the 22N along New North Road,
+// the train from Kingsland into Te Waihorotiu, or the train then the Outer Link.
 const PLANS: Plan[] = [
-    { total: "24 min", leaveIn: "Leave in 2 min", leave: "8:44am", arrive: "9:08am", transfers: 0, legs: [{ walk: 7 }, { route: "DEV", mins: 12 }, { walk: 5 }] },
-    { total: "27 min", leaveIn: "Leave in 5 min", leave: "8:47am", arrive: "9:14am", transfers: 1, legs: [{ walk: 2 }, { route: "CTY", mins: 6 }, { route: "DEV", mins: 12 }, { walk: 5 }] },
-    { total: "37 min", leaveIn: "Leave in 9 min", leave: "8:51am", arrive: "9:28am", transfers: 1, legs: [{ walk: 4 }, { route: "NX1", mins: 8 }, { route: "814", mins: 22 }, { walk: 3 }] },
+    { total: "16 min", leaveIn: "Leave in 2 min", leave: "8:44am", arrive: "9:00am", transfers: 0, legs: [{ walk: 3 }, { route: "22N", mins: 11 }, { walk: 2 }] },
+    { total: "19 min", leaveIn: "Leave in 4 min", leave: "8:46am", arrive: "9:05am", transfers: 0, legs: [{ walk: 5 }, { route: "E-W", mins: 7 }, { walk: 7 }] },
+    { total: "25 min", leaveIn: "Leave in 4 min", leave: "8:46am", arrive: "9:11am", transfers: 1, legs: [{ walk: 5 }, { route: "E-W", mins: 3 }, { route: "OUT", mins: 12 }, { walk: 3 }] },
 ]
 
-const DEST = "Devonport"
+export const DEST = "AUT City Campus"
 const TYPE_AT = D + 0.9
+/** Seconds per typed letter: the whole name is in before the results land. */
+export const TYPE_STEP = 0.05
 export const RESULTS_AT = D + 1.75
 /** Tap the first plan: its Journey screen slides in. */
 export const TAP_AT = D + 3.0
@@ -26,7 +28,7 @@ export const DETAIL_AT = TAP_AT + 0.15
 export const START_AT = D + 4.9
 export const TRACK_AT = START_AT + 0.15
 /** iOS's push: the new screen slides in from the right. */
-const push = { initial: { x: 394 }, animate: { x: 0 }, transition: { duration: 0.5, ease: [0.32, 0.72, 0, 1] } } as const
+const push = { initial: { x: 394 }, animate: { x: 0 }, transition: { duration: 0.38, ease: [0.32, 0.72, 0, 1] } } as const
 
 export function Planner({ local }: SceneProps) {
     const tracking = useAfter(local, TRACK_AT)
@@ -48,7 +50,7 @@ export function Planner({ local }: SceneProps) {
                         Trains, buses, ferries and walks, ranked by what actually gets you there first.
                     </motion.div>
                     <motion.div className="sub" style={{ gridArea: "1 / 1", width: 680 }} initial={{ opacity: 0 }} animate={{ opacity: tracking ? 1 : 0 }} transition={{ duration: 0.4, delay: 0.2 }}>
-                        Then start it, and follow every step live, from the walk to the wharf.
+                        Then start it, and follow every step live, from the walk to the stop.
                     </motion.div>
                 </FadeUp>
             </div>
@@ -57,7 +59,7 @@ export function Planner({ local }: SceneProps) {
             <motion.div
                 initial={{ y: RISE, rotate: -6 }}
                 animate={{ y: 0, rotate: 0 }}
-                transition={{ ...spring, stiffness: 90, damping: 18, delay: D + 0.1 }}
+                transition={{ ...rise, delay: D + 0.1 }}
             >
                 <Phone>
                     <StatusBar />
@@ -70,7 +72,7 @@ export function Planner({ local }: SceneProps) {
 }
 
 function PlannerScreen({ local }: SceneProps) {
-    const typed = useTransform(local, (s) => DEST.slice(0, Math.max(0, Math.floor((s - TYPE_AT) / 0.07))))
+    const typed = useTransform(local, (s) => DEST.slice(0, Math.max(0, Math.floor((s - TYPE_AT) / TYPE_STEP))))
     const empty = !useAfter(local, TYPE_AT + 0.07)
     const pressed = useAfter(local, TAP_AT)
     const detail = useAfter(local, DETAIL_AT)
@@ -136,7 +138,7 @@ function PlannerScreen({ local }: SceneProps) {
                         key={i}
                         initial={{ opacity: 0, y: 40 }}
                         animate={{ opacity: 1, y: 0 }}
-                        transition={{ duration: 0.6, ease, delay: RESULTS_AT + 0.1 + i * 0.12 }}
+                        transition={{ duration: 0.45, ease, delay: RESULTS_AT + 0.1 + i * 0.1 }}
                     >
                         <PlanCard plan={p} index={i} pressed={pressed && i === 0} />
                     </motion.div>

@@ -1,13 +1,15 @@
-import { motion } from "motion/react"
-import { MapPin, TrainFront } from "lucide-react"
+import { AnimatePresence, motion } from "motion/react"
+import { Bus, MapPin } from "lucide-react"
 import type { SceneProps } from "../App"
 import { D } from "../timeline"
-import { copySpot, ease, FadeUp, LiveDot, Phone, PhoneSpot, RevealLines, RISE, spring, StatusBar, useStep } from "../ui"
+import { copySpot, ease, rise, FadeUp, LiveDot, Phone, PhoneSpot, RevealLines, RISE, spring, StatusBar, useStep } from "../ui"
 import { AppIcon, C, ROUTES, font, textOn } from "../app-ui"
 
-/** Stops to Kingsland as the train runs out from Waitematā, then "Next". */
+/** Stops to AUT City Campus as the 22N climbs Symonds Street, then "Next". */
 const AWAY = [4, 3, 2, 1]
 export const STOP_TIMES = [D + 0.6, D + 1.4, D + 2.2, D + 3.0]
+/** The Lock Screen clock, a minute on at every step (before the first, then each of STOP_TIMES). */
+const CLOCK = ["8:53", "8:54", "8:55", "8:56", "8:57"]
 export const NOTIFY_AT = D + 3.1
 
 export function LockScreen({ local }: SceneProps) {
@@ -32,7 +34,7 @@ export function LockScreen({ local }: SceneProps) {
             <motion.div
                 initial={{ y: RISE + 100, rotate: -6 }}
                 animate={{ y: 0, rotate: 0 }}
-                transition={{ ...spring, stiffness: 90, damping: 18, delay: D + 0.1 }}
+                transition={{ ...rise, delay: D + 0.1 }}
             >
                 <Phone screen="linear-gradient(170deg, #dff3ea 0%, #cfe9f6 40%, #e8ddff 80%, #ffd9e6 115%)">
                     <StatusBar time="" color={C.foreground} />
@@ -52,8 +54,8 @@ function LockContent({ local }: SceneProps) {
     return (
         <div style={{ position: "absolute", inset: 0, color: C.foreground }}>
             <div style={{ textAlign: "center", marginTop: 78, fontFamily: "system-ui, -apple-system, sans-serif" }}>
-                <div style={{ fontSize: 20, fontWeight: 600, opacity: 0.85 }}>Sunday 6 December</div>
-                <div style={{ fontSize: 104, fontWeight: 700, letterSpacing: "-0.03em", lineHeight: 1, marginTop: 2 }}>8:52</div>
+                <div style={{ fontSize: 20, fontWeight: 600, opacity: 0.85 }}>Monday 7 December</div>
+                <Clock time={CLOCK[step + 1]} />
             </div>
 
             {/* "Get off at the next stop" arrives as a notification */}
@@ -82,7 +84,7 @@ function LockContent({ local }: SceneProps) {
                     <div style={{ display: "flex", justifyContent: "space-between", fontSize: 15, fontWeight: 600 }}>
                         Get off at the next stop <span style={{ opacity: 0.55, fontWeight: 400, fontSize: 13 }}>now</span>
                     </div>
-                    <div style={{ fontSize: 15, opacity: 0.85, marginTop: 1 }}>Kingsland</div>
+                    <div style={{ fontSize: 15, opacity: 0.85, marginTop: 1 }}>AUT City Campus</div>
                 </div>
             </motion.div>
 
@@ -103,15 +105,15 @@ function LockContent({ local }: SceneProps) {
                 }}
                 initial={{ opacity: 0, y: 80 }}
                 animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.8, ease, delay: D + 0.5 }}
+                transition={{ duration: 0.6, ease, delay: D + 0.5 }}
             >
                 <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
                     <Tile />
                     <div style={{ flex: 1, minWidth: 0, display: "flex", flexDirection: "column", gap: 2 }}>
-                        <div style={{ ...font.semibold, fontSize: 17, color: next ? C.warning : C.foreground, lineHeight: 1.2 }}>
-                            {next ? "Get off next stop" : "Get off at Kingsland"}
+                        <div style={{ ...font.semibold, fontSize: 16, letterSpacing: "-0.01em", whiteSpace: "nowrap", color: next ? C.warning : C.foreground, lineHeight: 1.2 }}>
+                            {next ? "Get off next stop" : "Get off at AUT City Campus"}
                         </div>
-                        <div style={{ ...font.regular, fontSize: 14, color: C.mutedForeground }}>Arrives 9:02am</div>
+                        <div style={{ ...font.regular, fontSize: 14, color: C.mutedForeground }}>Arrives 8:58am</div>
                     </div>
                     <div style={{ display: "flex", flexDirection: "column", alignItems: "flex-end", minWidth: 60 }}>
                         <div style={{ height: 34, overflow: "hidden" }}>
@@ -140,9 +142,33 @@ function LockContent({ local }: SceneProps) {
     )
 }
 
+/** The big Lock Screen time. Each digit that changes rolls up, as iOS does. */
+function Clock({ time }: { time: string }) {
+    return (
+        <div style={{ fontSize: 104, fontWeight: 700, letterSpacing: "-0.03em", lineHeight: "104px", height: 104, marginTop: 2, display: "flex", justifyContent: "center", fontVariantNumeric: "tabular-nums" }}>
+            {[...time].map((ch, i) => (
+                <span key={i} style={{ position: "relative", overflow: "hidden", display: "inline-block" }}>
+                    <AnimatePresence initial={false} mode="popLayout">
+                        <motion.span
+                            key={ch}
+                            style={{ display: "inline-block" }}
+                            initial={{ y: "100%", opacity: 0 }}
+                            animate={{ y: "0%", opacity: 1 }}
+                            exit={{ y: "-100%", opacity: 0 }}
+                            transition={{ duration: 0.35, ease }}
+                        >
+                            {ch}
+                        </motion.span>
+                    </AnimatePresence>
+                </span>
+            ))}
+        </div>
+    )
+}
+
 /** `TripTile`: the route's colour with its vehicle and name. */
 function Tile() {
-    const bg = ROUTES["E-W"]
+    const bg = ROUTES["22N"]
     const fg = textOn(bg)
     return (
         <div
@@ -160,15 +186,15 @@ function Tile() {
                 flex: "none",
             }}
         >
-            <TrainFront size={13} strokeWidth={2.6} />
-            <span style={{ ...font.bold, fontSize: 13.8, lineHeight: 1 }}>E-W</span>
+            <Bus size={13} strokeWidth={2.6} />
+            <span style={{ ...font.bold, fontSize: 13.8, lineHeight: 1 }}>22N</span>
         </div>
     )
 }
 
-/** `TripTrack`: the train sliding in toward your stop, eight stops out. */
+/** `TripTrack`: the bus sliding in toward your stop, eight stops out. */
 function Track({ fraction }: { fraction: number }) {
-    const color = ROUTES["E-W"]
+    const color = ROUTES["22N"]
     return (
         <div style={{ position: "relative", height: 18 }}>
             <div style={{ position: "absolute", top: 6, left: 0, right: 0, height: 6, borderRadius: 3, background: C.border }} />
@@ -198,7 +224,7 @@ function Track({ fraction }: { fraction: number }) {
                 animate={{ left: `${fraction * 100}%` }}
                 transition={{ duration: 0.7, ease }}
             >
-                <TrainFront size={9} color="#fff" strokeWidth={3} />
+                <Bus size={9} color="#fff" strokeWidth={3} />
             </motion.div>
         </div>
     )

@@ -21,8 +21,8 @@ export const projectPath = (d: string, v: View) =>
     d.replace(/(-?[\d.]+) (-?[\d.]+)/g, (_, x, y) => project(v, [Number(x), Number(y)]).map((n) => n.toFixed(1)).join(" "))
 
 /** Land, parks, roads, water and suburb names, as SVG to sit inside an <svg>. */
-export function BaseMap({ view = FULL, fade, labels = true }: { view?: View; fade?: number; labels?: boolean }) {
-    const { base } = map
+export type Base = typeof map.base
+export function BaseMap({ view = FULL, fade, labels = true, base = map.base }: { view?: View; fade?: number; labels?: boolean; base?: Base }) {
     const show = (delay: number) =>
         fade === undefined ? {} : { initial: { opacity: 0 }, animate: { opacity: 1 }, transition: { duration: 0.6, delay: fade + delay } }
     const [tx, ty] = project(view, [0, 0])

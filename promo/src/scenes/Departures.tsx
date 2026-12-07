@@ -2,7 +2,7 @@ import { AnimatePresence, motion } from "motion/react"
 import { ArrowRight, ChevronRight, Rss, Search, Settings, Star } from "lucide-react"
 import type { SceneProps } from "../App"
 import { D } from "../timeline"
-import { copySpot, ease, FadeUp, LiveDot, Phone, PhoneSpot, RevealLines, RISE, spring, StatusBar, useStep } from "../ui"
+import { copySpot, ease, rise, FadeUp, LiveDot, Phone, PhoneSpot, RevealLines, RISE, spring, StatusBar, useStep } from "../ui"
 import { C, GlassButton, RouteBadge, T, TabBar, font, type RouteName } from "../app-ui"
 
 // The Home tab ("Boards"): greeting, the Go bar, then "Your stops" - one
@@ -66,7 +66,7 @@ export function Departures({ local }: SceneProps) {
                 style={{ perspective: 1600 }}
                 initial={{ y: RISE, rotate: 8 }}
                 animate={{ y: 0, rotate: 0 }}
-                transition={{ ...spring, stiffness: 90, damping: 18, delay: D + 0.15 }}
+                transition={{ ...rise, delay: D + 0.15 }}
             >
                 <motion.div initial={{ rotateY: -22 }} animate={{ rotateY: -8 }} transition={{ duration: 5.5, ease: "easeOut", delay: D }}>
                     <Phone>

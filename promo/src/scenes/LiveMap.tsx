@@ -42,7 +42,7 @@ export function LiveMap(_: SceneProps) {
             <motion.div
                 initial={{ scale: 0.7, opacity: 0, rotate: -6 }}
                 animate={{ scale: 1, opacity: 1, rotate: 0 }}
-                transition={{ ...spring, stiffness: 120, damping: 18, delay: D }}
+                transition={{ ...spring, stiffness: 170, damping: 22, delay: D }}
             >
                 <Phone screen="#f2efe9">
                     <MapScreen />
