@@ -1,9 +1,12 @@
 import { motion } from "motion/react"
 import type { SceneProps } from "../App"
+import { CUES } from "../timeline"
 import { ease, spring } from "../ui"
 import { VERTICAL } from "../format"
 
 const WORD = "Transit".split("")
+/** The tagline comes in a mode at a time, on the beat. */
+const TAGLINE = ["Every train,", "bus", "and ferry.", "Live."]
 
 export function Intro(_: SceneProps) {
     return (
@@ -26,8 +29,8 @@ export function Intro(_: SceneProps) {
                 // 16:9 puts the wordmark beside the icon, 9:16 below it.
                 style={{ display: "flex", flexDirection: VERTICAL ? "column" : "row", alignItems: "center" }}
                 initial={{ scale: 1 }}
-                animate={{ scale: [1, 1, 1.06] }}
-                transition={{ duration: 3.6, times: [0, 0.6, 1], ease: "easeIn" }}
+                animate={{ scale: 1.07 }}
+                transition={{ duration: 3.4, delay: 1.2, ease: "linear" }}
             >
                 <motion.img
                     src="./app-icon.png"
@@ -42,7 +45,7 @@ export function Intro(_: SceneProps) {
                     style={{ overflow: "hidden", display: "flex", alignItems: "center" }}
                     initial={VERTICAL ? { height: 0 } : { width: 0 }}
                     animate={VERTICAL ? { height: "auto" } : { width: "auto" }}
-                    transition={{ duration: 0.9, ease, delay: 1.3 }}
+                    transition={{ duration: 0.9, ease, delay: 0.95 }}
                 >
                     <div style={{ display: "flex", ...(VERTICAL ? { paddingTop: 36 } : { paddingLeft: 44, paddingRight: 8 }) }}>
                         {WORD.map((c, i) => (
@@ -57,7 +60,7 @@ export function Intro(_: SceneProps) {
                                 }}
                                 initial={{ y: 50, opacity: 0, filter: "blur(16px)" }}
                                 animate={{ y: 0, opacity: 1, filter: "blur(0px)" }}
-                                transition={{ duration: 0.7, ease, delay: 1.4 + i * 0.05 }}
+                                transition={{ duration: 0.7, ease, delay: 1.05 + i * 0.05 }}
                             >
                                 {c}
                             </motion.span>
@@ -66,15 +69,22 @@ export function Intro(_: SceneProps) {
                 </motion.div>
             </motion.div>
 
-            <motion.div
+            <div
                 className="sub"
-                style={{ position: "absolute", top: VERTICAL ? 1300 : 760, fontSize: VERTICAL ? 38 : 44, fontWeight: 600, letterSpacing: "-0.01em", color: "var(--fg)", opacity: 0.8 }}
-                initial={{ opacity: 0, y: 20, filter: "blur(8px)" }}
-                animate={{ opacity: 0.85, y: 0, filter: "blur(0px)" }}
-                transition={{ duration: 0.8, ease, delay: 2.2 }}
+                style={{ position: "absolute", top: VERTICAL ? 1300 : 760, display: "flex", gap: "0.26em", whiteSpace: "nowrap", fontSize: VERTICAL ? 44 : 48, fontWeight: 600, letterSpacing: "-0.01em", color: "var(--fg)" }}
             >
-                Every train, bus and ferry. <span className="accent">Live.</span>
-            </motion.div>
+                {TAGLINE.map((t, i) => (
+                    <motion.span
+                        key={t}
+                        className={t === "Live." ? "accent" : undefined}
+                        initial={{ opacity: 0, y: 24, filter: "blur(10px)" }}
+                        animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+                        transition={{ duration: 0.5, ease, delay: CUES.intro.tagline[i] }}
+                    >
+                        {t}
+                    </motion.span>
+                ))}
+            </div>
         </div>
     )
 }

@@ -92,14 +92,15 @@ def path_d(geom, closed):
 
 
 # ---------------------------------------------------------------- base map
-def build_base(max_labels):
+def build_base(max_labels, pad=10):
+    """`pad`: how far past the screen the land runs, for a camera that moves."""
     tilejson = json.loads(fetch("https://tiles.openfreemap.org/planet", "tilejson.json"))
     template = tilejson["tiles"][0]
     n = 2**Z
-    tx0, tx1 = int(MX0 * n), int((MX0 + W / K) * n)
-    ty0, ty1 = int(MY0 * n), int((MY0 + H / K) * n)
+    tx0, tx1 = int((MX0 - pad / K) * n), int((MX0 + (W + pad) / K) * n)
+    ty0, ty1 = int((MY0 - pad / K) * n), int((MY0 + (H + pad) / K) * n)
 
-    screen = box(-10, -10, W + 10, H + 10)
+    screen = box(-pad, -pad, W + pad, H + pad)
     layers = defaultdict(list)  # kind -> [shapely geoms in screen px]
     labels = []
     for tx in range(tx0, tx1 + 1):
@@ -295,6 +296,30 @@ stops = []
 for name, (lat, lon) in JOURNEY_STOPS.items():
     x, y = to_screen(lon, lat)
     stops.append({"name": name, "mode": "bus", "x": r1(x), "y": r1(y), "along": r1(inbound.project(Point(x, y)))})
+
+
+def stops_between(first, last):
+    """The stops a city-bound 22N calls at after `first`, up to and including `last`."""
+    trips = {t["trip_id"] for t in rows("trips.txt") if t["shape_id"] == best[("22N", "0")]}
+    names = {s["stop_id"]: s for s in rows("stops.txt")}
+    calls = defaultdict(list)
+    for c in rows("stop_times.txt"):
+        if c["trip_id"] in trips:
+            calls[c["trip_id"]].append((int(c["stop_sequence"]), names[c["stop_id"]]))
+    for call in calls.values():
+        seq = [s for _, s in sorted(call, key=lambda c: c[0])]
+        order = [s["stop_name"] for s in seq]
+        if first in order and last in order:
+            return seq[order.index(first) + 1 : order.index(last) + 1]
+    sys.exit(f"no 22N trip calls at {first} then {last}")
+
+
+# Every stop on the ride, after the one you board at.
+calls = []
+for s in stops_between(*JOURNEY_STOPS):
+    x, y = to_screen(float(s["stop_lon"]), float(s["stop_lat"]))
+    calls.append({"name": s["stop_name"], "x": r1(x), "y": r1(y), "along": r1(inbound.project(Point(x, y)))})
+print("22N calls at", [(c["name"], c["along"]) for c in calls])
 # Where the walks start and end: home in Kingsland, AUT's Wellesley Street entrance.
 PLACES = {"home": (-36.8739, 174.7449), "corner": (-36.8722, 174.7452), "aut": (-36.8536, 174.7659)}
 places = {k: [r1(v) for v in to_screen(lon, lat)] for k, (lat, lon) in PLACES.items()}
@@ -302,5 +327,5 @@ places = {k: [r1(v) for v in to_screen(lon, lat)] for k, (lat, lon) in PLACES.it
 ride = path_d(substring(inbound, stops[0]["along"], stops[1]["along"]), closed=False)
 write(
     os.path.join(HERE, "..", "src", "journey-map.json"),
-    {"size": [W, H], "base": build_base(4), "routes": routes, "stops": stops, "places": places, "ride": ride},
+    {"size": [W, H], "base": build_base(4, pad=80), "routes": routes, "stops": stops, "calls": calls, "places": places, "ride": ride},
 )

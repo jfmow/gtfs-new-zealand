@@ -1,16 +1,16 @@
 import { AnimatePresence, motion } from "motion/react"
 import { Bus, MapPin } from "lucide-react"
 import type { SceneProps } from "../App"
-import { D } from "../timeline"
-import { Breakout, copySpot, ease, rise, FadeUp, LiveDot, Phone, PhoneSpot, RevealLines, RISE, spring, StatusBar, useStep } from "../ui"
+import { CUES, D } from "../timeline"
+import { Breakout, copySpot, ease, rise, FadeUp, LiveDot, Phone, PhoneSpot, RevealLines, RISE, Rolling, spring, StatusBar, useStep } from "../ui"
 import { AppIcon, C, ROUTES, font, textOn } from "../app-ui"
 
 /** Stops to AUT City Campus as the 22N climbs Symonds Street, then "Next". */
 const AWAY = [4, 3, 2, 1]
-export const STOP_TIMES = [D + 0.6, D + 1.4, D + 2.2, D + 3.0]
+const STOP_TIMES = [...CUES.lock.stops]
 /** The Lock Screen clock, a minute on at every step (before the first, then each of STOP_TIMES). */
 const CLOCK = ["8:53", "8:54", "8:55", "8:56", "8:57"]
-export const NOTIFY_AT = D + 3.1
+const NOTIFY_AT = CUES.lock.notify
 
 export function LockScreen({ local }: SceneProps) {
     return (
@@ -34,15 +34,16 @@ export function LockScreen({ local }: SceneProps) {
             <motion.div
                 initial={{ y: RISE + 100, rotate: -6 }}
                 animate={{ y: 0, rotate: 0 }}
-                transition={{ ...rise, delay: D + 0.1 }}
+                transition={{ ...rise, delay: D }}
             >
                 <Phone screen="linear-gradient(170deg, #dff3ea 0%, #cfe9f6 40%, #e8ddff 80%, #ffd9e6 115%)">
-                    <StatusBar time="" color={C.foreground} />
+                    {/* No small time: iOS leaves it to the big clock here */}
+                    <StatusBar color={C.foreground} />
                     <LockContent local={local} />
                 </Phone>
             </motion.div>
             {/* The stop count, big, beside the phone */}
-            <Breakout local={local} show={D + 1.1} from={{ x: 25, y: 640 }} at={{ x: 245, y: 430 }} width={215}>
+            <Breakout local={local} show={D + 0.95} from={{ x: 25, y: 640 }} at={{ x: 245, y: 430 }} width={215}>
                 <StopsAway local={local} />
             </Breakout>
             </PhoneSpot>
@@ -59,7 +60,12 @@ function LockContent({ local }: SceneProps) {
         <div style={{ position: "absolute", inset: 0, color: C.foreground }}>
             <div style={{ textAlign: "center", marginTop: 78, fontFamily: "system-ui, -apple-system, sans-serif" }}>
                 <div style={{ fontSize: 20, fontWeight: 600, opacity: 0.85 }}>Monday 7 December</div>
-                <Clock time={CLOCK[step + 1]} />
+                {/* Each digit that changes rolls up, as iOS does */}
+                <Rolling
+                    text={CLOCK[step + 1]}
+                    duration={0.35}
+                    style={{ fontSize: 104, fontWeight: 700, letterSpacing: "-0.03em", lineHeight: "104px", height: 104, marginTop: 2 }}
+                />
             </div>
 
             {/* "Get off at the next stop" arrives as a notification */}
@@ -109,7 +115,7 @@ function LockContent({ local }: SceneProps) {
                 }}
                 initial={{ opacity: 0, y: 80 }}
                 animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.6, ease, delay: D + 0.5 }}
+                transition={{ duration: 0.5, ease, delay: D + 0.35 }}
             >
                 <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
                     <Tile />
@@ -156,7 +162,7 @@ function StopsAway({ local }: SceneProps) {
                 <Tile size={28} />
                 <span style={{ ...font.semibold, fontSize: 13, color: C.mutedForeground, lineHeight: 1.2, whiteSpace: "nowrap" }}>to AUT City Campus</span>
             </div>
-            <div style={{ height: 48, overflow: "hidden" }}>
+            <div style={{ position: "relative", height: 48, overflow: "hidden" }}>
                 <AnimatePresence initial={false} mode="popLayout">
                     <motion.div
                         key={away}
@@ -170,30 +176,6 @@ function StopsAway({ local }: SceneProps) {
                     </motion.div>
                 </AnimatePresence>
             </div>
-        </div>
-    )
-}
-
-/** The big Lock Screen time. Each digit that changes rolls up, as iOS does. */
-function Clock({ time }: { time: string }) {
-    return (
-        <div style={{ fontSize: 104, fontWeight: 700, letterSpacing: "-0.03em", lineHeight: "104px", height: 104, marginTop: 2, display: "flex", justifyContent: "center", fontVariantNumeric: "tabular-nums" }}>
-            {[...time].map((ch, i) => (
-                <span key={i} style={{ position: "relative", overflow: "hidden", display: "inline-block" }}>
-                    <AnimatePresence initial={false} mode="popLayout">
-                        <motion.span
-                            key={ch}
-                            style={{ display: "inline-block" }}
-                            initial={{ y: "100%", opacity: 0 }}
-                            animate={{ y: "0%", opacity: 1 }}
-                            exit={{ y: "-100%", opacity: 0 }}
-                            transition={{ duration: 0.35, ease }}
-                        >
-                            {ch}
-                        </motion.span>
-                    </AnimatePresence>
-                </span>
-            ))}
         </div>
     )
 }

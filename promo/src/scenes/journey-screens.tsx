@@ -1,21 +1,28 @@
-import { AnimatePresence, motion, type MotionValue } from "motion/react"
+import { useState } from "react"
+import { AnimatePresence, motion, useMotionValueEvent, type MotionValue } from "motion/react"
 import {
     AlarmClock,
     ArrowDown,
     Bookmark,
     ChevronLeft,
+    CircleCheck,
     Ellipsis,
     Expand,
+    Flag,
     Footprints,
     LocateFixed,
     Navigation,
     RefreshCw,
     Rss,
     Share2,
+    TriangleAlert,
 } from "lucide-react"
-import { ease, useAfter } from "../ui"
+import { CUES } from "../timeline"
+import { VERTICAL } from "../format"
+import { ease, Rolling, useAfter } from "../ui"
 import { C, GlassButton, LegBar, RouteBadge, StopMarker, T, VehicleTag, font, ROUTES, type Leg } from "../app-ui"
 import { BaseMap, MapCredit, project, projectPath, type View } from "./map-base"
+import { ALIGHT, AUT, BOARD, CALLS, cameraAt, drawerTop, HOME, INBOUND, MINS, tripAt, WALK_END_PTS, WALK_PTS, type Point } from "./trip"
 import J from "../journey-map.json"
 
 /**
@@ -25,16 +32,12 @@ import J from "../journey-map.json"
  * North Road and up Symonds Street, walk into AUT's city campus. The map is
  * journey-map.json, its own frame from scripts/build_map.py.
  */
-export const LEGS: Leg[] = [{ walk: 3 }, { route: "22N", mins: 11 }, { walk: 2 }]
+export const LEGS: Leg[] = [{ walk: MINS.walk }, { route: "22N", mins: MINS.ride }, { walk: MINS.walkEnd }]
 
-const [BOARD, ALIGHT] = J.stops
-const at = (p: number[]) => [p[0], p[1]] as [number, number]
-const HOME = at(J.places.home)
-const AUT = at(J.places.aut)
-const WALK = `M${HOME[0]} ${HOME[1]} L${J.places.corner[0]} ${J.places.corner[1]} L${BOARD.x} ${BOARD.y}`
-const WALK_END = `M${ALIGHT.x} ${ALIGHT.y} L${AUT[0]} ${AUT[1]}`
+const path = (pts: Point[]) => "M" + pts.map((p) => p.join(" ")).join(" L")
+const WALK = path(WALK_PTS)
+const WALK_END = path(WALK_END_PTS)
 const RIDE = J.ride
-const INBOUND = J.routes["22N:0"].d
 const BUS = ROUTES["22N"]
 
 /** A map of this journey: the walks dotted, the bus in its colour. */
@@ -52,9 +55,10 @@ function JourneyLines({ view, draw }: { view: View; draw?: number }) {
     )
 }
 
-function Pin({ view, at, children }: { view: View; at: [number, number]; children: React.ReactNode }) {
+function Pin({ view, at, z = 2, clear = 0, children }: { view: View; at: Point; z?: number; /** Fades out above this line. */ clear?: number; children: React.ReactNode }) {
     const [x, y] = project(view, at)
-    return <div style={{ position: "absolute", left: x, top: y, transform: "translate(-50%, -50%)", zIndex: 2 }}>{children}</div>
+    const opacity = clear ? Math.min(1, Math.max(0, (y - clear) / 16)) : 1
+    return <div style={{ position: "absolute", left: x, top: y, transform: "translate(-50%, -50%)", zIndex: z, opacity }}>{children}</div>
 }
 
 // ---------------------------------------------------------------- Journey
@@ -100,13 +104,13 @@ export function JourneyDetail({ pressAt }: { pressAt: number }) {
                     <div style={{ display: "flex", alignItems: "flex-start" }}>
                         <div style={{ flex: 1, display: "flex", flexDirection: "column", gap: 3 }}>
                             <span style={{ ...T.number, fontSize: 22, color: C.foreground, whiteSpace: "nowrap" }}>
-                                8:44am<span style={{ color: C.mutedForeground }}>  →  </span>9:00am
+                                8:43am<span style={{ color: C.mutedForeground }}>  →  </span>8:56am
                             </span>
-                            <span style={{ ...T.meta, color: C.mutedForeground }}>16 min · 1 bus · 8 stops</span>
+                            <span style={{ ...T.meta, color: C.mutedForeground }}>13 min · 1 bus · 8 stops</span>
                         </div>
                         <div style={{ display: "flex", flexDirection: "column", alignItems: "flex-end" }}>
-                            <span style={{ ...T.meta, color: C.mutedForeground }}>Leave in</span>
-                            <span style={{ ...T.minutes, fontSize: 20, color: C.live }}>2 min</span>
+                            <span style={{ ...T.meta, color: C.mutedForeground }}>Leave</span>
+                            <span style={{ ...T.minutes, fontSize: 20, color: C.live }}>Now</span>
                         </div>
                     </div>
                     <LegBar legs={LEGS} />
@@ -163,31 +167,31 @@ function StartButton({ startAt }: { startAt: number }) {
 }
 
 /** `JourneyTimeline`: times, a rail (dotted for walks, the route's colour for rides) and each step. */
-function Timeline() {
+function Timeline({ times = ["8:43am", "8:46am", "8:54am", "8:56am"], show = [0, 5] }: { /** Leave, board, get off, arrive. */ times?: string[]; show?: [number, number] }) {
     const rows: { time: string; marker: "start" | "walk" | "route" | "end"; rail: "walk" | "ride" | null; title: string; detail?: React.ReactNode }[] = [
-        { time: "8:44am", marker: "start", rail: "walk", title: "Leave from Current location" },
-        { time: "8:44am", marker: "walk", rail: "walk", title: "Walk to Kingsland Shops", detail: "3 min · 240 m" },
+        { time: times[0], marker: "start", rail: "walk", title: "Leave from Current location" },
+        { time: times[0], marker: "walk", rail: "walk", title: "Walk to Kingsland Shops", detail: "3 min · 240 m" },
         {
-            time: "8:47am",
+            time: times[1],
             marker: "route",
             rail: "ride",
             title: "Kingsland Shops",
             detail: (
                 <>
-                    Ride 11 min · 8 stops <Rss size={12} color={C.success} strokeWidth={2.6} />
+                    Ride 8 min · 8 stops <Rss size={12} color={C.success} strokeWidth={2.6} />
                 </>
             ),
         },
-        { time: "8:58am", marker: "walk", rail: "walk", title: "Walk to AUT City Campus", detail: "2 min · 150 m" },
-        { time: "9:00am", marker: "end", rail: null, title: "Arrive AUT City Campus" },
+        { time: times[2], marker: "walk", rail: "walk", title: "Walk to AUT City Campus", detail: "2 min · 150 m" },
+        { time: times[3], marker: "end", rail: null, title: "Arrive AUT City Campus" },
     ]
     return (
         <div style={{ display: "flex", flexDirection: "column" }}>
-            {rows.map((r, i) => (
-                <div key={i} style={{ display: "flex", minHeight: r.detail ? 52 : 40 }}>
+            {rows.slice(...show).map((r) => (
+                <div key={r.title} style={{ display: "flex", minHeight: r.detail ? 52 : 40 }}>
                     <span style={{ ...T.metaMedium, width: 54, paddingTop: 2, color: C.foreground }}>{r.time}</span>
                     <div style={{ position: "relative", width: 40, display: "flex", justifyContent: "center" }}>
-                        {r.rail && (
+                        {r.rail && r !== rows[show[1] - 1] && (
                             <div
                                 style={{
                                     position: "absolute",
@@ -228,46 +232,68 @@ function Timeline() {
 
 // ---------------------------------------------------------------- the tracker
 
-/** The tracker's camera: your walk to the stop and the bus coming in along New North Road, above the drawer. */
-const TRACK: View = { scale: 1.6, from: [100, 560], to: [200, 290] }
+const { late, reroute, detour, getOff } = CUES.planner
 
-export function Tracker({ local, at }: { local: MotionValue<number>; at: number }) {
-    const later = useAfter(local, at + 1.9) // a minute on: the countdown ticks over
-    const arriving = useAfter(local, at + 2.9) // the bus is nearly here: a banner says so
-    const run = 10 - at // seconds left in the scene, for the moving parts
-    const walk = projectPath(WALK, TRACK)
+/** Markers stay out from under the status bar. */
+const STATUS = 58
+/** Over the map: under the buttons, or over them when a 16:9 camera is in close. */
+const BANNER_TOP = VERTICAL ? 120 : 62
+
+/** The live tracker, playing the trip from trip.ts at `s` seconds into the scene. */
+export function Tracker({ local }: { local: MotionValue<number> }) {
+    const s = useSeconds(local)
+    const trip = tripAt(s)
+    const view = cameraAt(s)
+    const top = drawerTop(s)
     return (
         <div style={{ position: "absolute", inset: 0, background: "#f2efe9" }}>
             <svg width={394} height={854} style={{ position: "absolute", inset: 0 }}>
-                <BaseMap view={TRACK} labels={false} base={J.base} />
+                <BaseMap view={view} labels={false} base={J.base} weight={view.scale ** -0.4} />
                 {/* The 22N's route, under the part you'll ride */}
-                <path d={projectPath(INBOUND, TRACK)} stroke={BUS} strokeOpacity={0.3} strokeWidth={5} fill="none" strokeLinecap="round" strokeLinejoin="round" />
-                <JourneyLines view={TRACK} />
-                <MapCredit x={14} y={470} />
+                <path d={projectPath(INBOUND, view)} stroke={BUS} strokeOpacity={0.3} strokeWidth={5} fill="none" strokeLinecap="round" strokeLinejoin="round" />
+                <JourneyLines view={view} />
+                <MapCredit x={14} y={top - 14} />
             </svg>
-            <Pin view={TRACK} at={[BOARD.x, BOARD.y]}>
+            {/* The map fades a little under the status bar, as iOS does behind it */}
+            <div style={{ position: "absolute", inset: "0 0 auto", height: 76, background: "linear-gradient(rgba(242,239,233,0.85) 45%, rgba(242,239,233,0))", zIndex: 1 }} />
+
+            {/* The stops on the way, filling in as the bus passes them */}
+            {CALLS.slice(0, -1).map((c) => (
+                <Pin clear={STATUS} key={c.name} view={view} at={[c.x, c.y]}>
+                    <div style={{ width: 12, height: 12, borderRadius: 6, background: c.along < trip.passed ? BUS : "#fff", border: `3px solid ${BUS}` }} />
+                </Pin>
+            ))}
+            <Pin clear={STATUS} view={view} at={[BOARD.x, BOARD.y]}>
                 <StopMarker mode="bus" />
             </Pin>
+            <Pin clear={STATUS} view={view} at={[ALIGHT.x, ALIGHT.y]}>
+                <StopMarker mode="bus" />
+            </Pin>
+            <Pin clear={STATUS} view={view} at={AUT}>
+                <div style={{ width: 30, height: 30, borderRadius: 15, background: trip.phase === "arrived" ? C.success : C.foreground, border: "3px solid #fff", boxShadow: "0 1px 3px rgba(0,0,0,0.25)", display: "grid", placeItems: "center" }}>
+                    <Flag size={13} color="#fff" strokeWidth={2.6} />
+                </div>
+            </Pin>
 
-            {/* The bus you're catching, coming in along New North Road */}
-            <motion.div
-                style={{ position: "absolute", left: 0, top: 0, offsetPath: `path("${projectPath(INBOUND, TRACK)}")`, offsetRotate: "0deg", offsetAnchor: "center", zIndex: 3 }}
-                initial={{ offsetDistance: `${(BOARD.along - 150) * TRACK.scale}px` }}
-                animate={{ offsetDistance: `${(BOARD.along - 30) * TRACK.scale}px` }}
-                transition={{ duration: run, ease: "linear" }}
-            >
-                <VehicleTag name="22N" mode="bus" />
-            </motion.div>
-
-            {/* You, walking to the stop */}
-            <motion.div
-                style={{ position: "absolute", left: 0, top: 0, offsetPath: `path("${walk}")`, offsetRotate: "0deg", offsetAnchor: "center", zIndex: 3 }}
-                initial={{ offsetDistance: "0%" }}
-                animate={{ offsetDistance: "70%" }}
-                transition={{ duration: run, ease: "linear" }}
-            >
-                <div style={{ width: 20, height: 20, borderRadius: 10, background: "#0a84ff", border: "3px solid #fff", boxShadow: "0 0 0 8px rgba(10,132,255,0.2)" }} />
-            </motion.div>
+            {/* You, on foot; aboard, the halo is the bus's */}
+            <Pin clear={STATUS} view={view} at={trip.you}>
+                <You hidden={trip.aboard} />
+            </Pin>
+            {trip.buses.map(
+                (b) =>
+                    b.opacity > 0 && (
+                        <Pin key={b.id} view={view} at={b.at} z={3}>
+                            <motion.div
+                                style={{ opacity: b.opacity, borderRadius: 13 }}
+                                initial={false}
+                                animate={{ boxShadow: b.id === "next" && trip.aboard ? "0 0 0 9px rgba(10,132,255,0.28)" : "0 0 0 0px rgba(10,132,255,0)" }}
+                                transition={{ duration: 0.3 }}
+                            >
+                                <VehicleTag name="22N" mode="bus" />
+                            </motion.div>
+                        </Pin>
+                    ),
+            )}
 
             {/* Top bar: minimise, follow, more */}
             <div style={{ position: "absolute", top: 62, left: 16, right: 16, display: "flex", justifyContent: "space-between", zIndex: 4 }}>
@@ -278,112 +304,238 @@ export function Tracker({ local, at }: { local: MotionValue<number>; at: number 
                 </div>
             </div>
 
-            {/* A moment banner, as the app shows when something changes */}
-            <AnimatePresence>
-                {arriving && (
-                    <motion.div
-                        style={{ position: "absolute", top: 120, left: 16, right: 16, padding: "12px 14px", borderRadius: 14, background: C.primary, zIndex: 5, boxShadow: "0 12px 30px rgba(13,26,18,0.25)" }}
-                        initial={{ y: -30, opacity: 0 }}
-                        animate={{ y: 0, opacity: 1 }}
-                        transition={{ duration: 0.45, ease }}
-                    >
-                        <div style={{ ...T.cardTitle, color: C.primaryForeground }}>Your bus is arriving</div>
-                        <div style={{ ...T.body, color: C.primaryForeground, opacity: 0.9 }}>22N to City Centre, 1 min away</div>
-                    </motion.div>
-                )}
-            </AnimatePresence>
+            <Banner on={s >= late[0] && s < late[1]} title="Your bus is 2 min late">
+                22N now 8:48am · arrive <Rolling text={trip.arrive} />
+            </Banner>
+            <Banner on={s >= reroute + 0.2 && s < detour[0] - 0.25} title="New route found">
+                Next 22N at 8:50am · arrive 9:00am
+            </Banner>
+            <Banner on={s >= getOff[0] && s < getOff[1]} title="Get off at the next stop">
+                AUT City Campus
+            </Banner>
 
-            <Drawer later={later} />
+            <Drawer trip={trip} top={top} />
         </div>
     )
 }
 
-/** The tracker's drawer at its middle detent: where you are in the trip, live. */
-function Drawer({ later }: { later: boolean }) {
-    const mins = later ? "2 min" : "3 min"
+/** The scene's clock, re-rendering on every frame. */
+function useSeconds(local: MotionValue<number>) {
+    const [s, setS] = useState(() => local.get())
+    useMotionValueEvent(local, "change", setS)
+    return s
+}
+
+function You({ hidden }: { hidden: boolean }) {
+    return (
+        <motion.div
+            style={{ width: 20, height: 20, borderRadius: 10, background: "#0a84ff", border: "3px solid #fff", boxShadow: "0 0 0 8px rgba(10,132,255,0.2)" }}
+            initial={false}
+            animate={{ scale: hidden ? 0 : 1 }}
+            transition={{ duration: 0.25, ease }}
+        />
+    )
+}
+
+/** A moment banner, as the app shows over the map when something changes. */
+function Banner({ on, title, children }: { on: boolean; title: string; children: React.ReactNode }) {
+    return (
+        <AnimatePresence>
+            {on && (
+                <motion.div
+                    style={{ position: "absolute", top: BANNER_TOP, left: 12, right: 12, padding: "12px 14px", borderRadius: 14, background: C.primary, zIndex: 5, boxShadow: "0 12px 30px rgba(13,26,18,0.25)" }}
+                    initial={{ y: -36, opacity: 0, scale: 0.96 }}
+                    animate={{ y: 0, opacity: 1, scale: 1 }}
+                    exit={{ y: -30, opacity: 0, scale: 0.96, transition: { duration: 0.22, ease: [0.4, 0, 1, 1] } }}
+                    transition={{ duration: 0.35, ease }}
+                >
+                    <div style={{ ...T.cardTitle, color: C.primaryForeground }}>{title}</div>
+                    <div style={{ ...T.body, color: C.primaryForeground, opacity: 0.9, display: "flex", whiteSpace: "pre" }}>{children}</div>
+                </motion.div>
+            )}
+        </AnimatePresence>
+    )
+}
+
+/** The missed bus, lifted out of the phone, with the way to fix it. */
+export function MissedCard({ local }: { local: MotionValue<number> }) {
+    const pressed = useAfter(local, reroute)
+    return (
+        <div style={{ padding: 14, display: "flex", flexDirection: "column", gap: 10 }}>
+            <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+                <RouteBadge name="22N" size={13} />
+                <span style={{ ...T.cardTitle, color: C.foreground }}>Missed the 22N?</span>
+            </div>
+            <span style={{ ...T.body, lineHeight: 1.35, textWrap: "balance", color: C.mutedForeground }}>Next one in 2 min, or take the E-W from Kingsland.</span>
+            <motion.div
+                style={{ height: 40, borderRadius: 12, background: C.primary, display: "flex", alignItems: "center", justifyContent: "center", gap: 8 }}
+                animate={pressed ? { scale: [1, 0.94, 1], opacity: [1, 0.75, 1] } : { scale: 1, opacity: 1 }}
+                transition={{ duration: 0.3 }}
+            >
+                <RefreshCw size={15} color={C.primaryForeground} strokeWidth={2.4} />
+                <span style={{ ...T.bodyMedium, color: C.primaryForeground }}>New route</span>
+            </motion.div>
+        </div>
+    )
+}
+
+export function DetourCard() {
+    return (
+        <div style={{ padding: 14, display: "flex", gap: 12 }}>
+            <div style={{ width: 34, height: 34, borderRadius: 10, background: C.warning + "22", display: "grid", placeItems: "center", flex: "none" }}>
+                <TriangleAlert size={18} color={C.warning} strokeWidth={2.4} />
+            </div>
+            <div style={{ display: "flex", flexDirection: "column", gap: 3 }}>
+                <span style={{ ...T.cardTitle, lineHeight: 1.25, color: C.foreground }}>Detour on Symonds Street</span>
+                <span style={{ ...T.meta, lineHeight: 1.35, color: C.mutedForeground }}>Your stop isn't affected.</span>
+            </div>
+        </div>
+    )
+}
+
+type Trip = ReturnType<typeof tripAt>
+
+function headline(t: Trip): { title: string; sub: string; value?: string; label?: string; tone?: string } {
+    const mins = (n: number) => (n < 1 ? "Now" : `${n} min`)
+    switch (t.phase) {
+        case "walk":
+            return { title: "Walk to Kingsland Shops", sub: `Board the 22N at ${t.busAt}`, value: mins(t.busIn) }
+        case "missed":
+            return { title: "You missed the 22N", sub: `Next one at ${t.busAt}`, value: mins(t.busIn), tone: C.warning }
+        case "wait":
+            return { title: "Walk to Kingsland Shops", sub: `Board the next 22N at ${t.busAt}`, value: mins(t.busIn) }
+        case "ride":
+            return t.stopsLeft === 1
+                ? { title: "Get off next stop", sub: `AUT City Campus at ${t.offAt}`, value: "1", label: "stop left", tone: C.warning }
+                : { title: "Ride to AUT City Campus", sub: `On ${t.street}`, value: String(t.stopsLeft), label: "stops left" }
+        case "walkEnd":
+            return { title: "Walk to AUT", sub: "2 min · 150 m", value: mins(t.arriveIn) }
+        case "arrived":
+            return { title: "You've arrived", sub: "AUT City Campus · 9:00am" }
+    }
+}
+
+/** Swaps its content with a quick rise when `id` changes. */
+function Swap({ id, height, children, style }: { id: string; height: number; children: React.ReactNode; style?: React.CSSProperties }) {
+    return (
+        <div style={{ position: "relative", height, overflow: "hidden", ...style }}>
+            <AnimatePresence initial={false} mode="popLayout">
+                <motion.div key={id} initial={{ y: height, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: -height, opacity: 0 }} transition={{ duration: 0.28, ease }} style={{ whiteSpace: "nowrap", lineHeight: `${height}px` }}>
+                    {children}
+                </motion.div>
+            </AnimatePresence>
+        </div>
+    )
+}
+
+/** Where the marker sits on the leg bar (362 wide, 3px gaps), from how far through each leg you are. */
+function markerAt(legs: Trip["legs"]) {
+    const mins = [MINS.walk, MINS.ride, MINS.walkEnd]
+    const unit = (362 - 6) / mins.reduce((a, b) => a + b)
+    const i = legs[2] > 0 ? 2 : legs[0] >= 1 ? 1 : 0
+    const before = mins.slice(0, i).reduce((a, b) => a + b, 0) * unit + i * 3
+    return before + legs[i] * mins[i] * unit
+}
+
+/** The tracker's drawer: where you are in the trip, live. */
+function Drawer({ trip, top }: { trip: Trip; top: number }) {
+    const h = headline(trip)
+    const arrived = trip.phase === "arrived"
+    const status = trip.phase === "missed" ? "Missed" : trip.late ? "2 min late" : trip.detour ? "Detour" : "On time"
     return (
         <div
             style={{
                 position: "absolute",
                 left: 0,
                 right: 0,
-                bottom: 0,
-                height: 370,
+                top,
+                height: 854 - top,
                 borderRadius: "24px 24px 0 0",
                 background: C.card,
                 boxShadow: "0 -8px 30px rgba(13,26,18,0.12)",
                 padding: "8px 16px 0",
                 display: "flex",
                 flexDirection: "column",
-                gap: 16,
+                gap: 14,
                 zIndex: 6,
             }}
         >
-            <div style={{ alignSelf: "center", width: 36, height: 5, borderRadius: 3, background: C.border }} />
+            <div style={{ alignSelf: "center", width: 36, height: 5, borderRadius: 3, background: C.border, flex: "none" }} />
             <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
-                <div style={{ width: 28, height: 28, borderRadius: 8, background: C.muted, display: "grid", placeItems: "center", flex: "none" }}>
-                    <Footprints size={14} color={C.foreground} />
+                <AnimatePresence initial={false} mode="popLayout">
+                    <motion.div key={arrived ? "arrived" : trip.phase === "ride" ? "ride" : "walk"} initial={{ scale: 0.5, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} exit={{ scale: 0.5, opacity: 0 }} transition={{ duration: 0.25, ease }} style={{ flex: "none" }}>
+                        {arrived ? (
+                            <CircleCheck size={30} color="#fff" fill={C.success} />
+                        ) : trip.phase === "ride" ? (
+                            <RouteBadge name="22N" size={13} />
+                        ) : (
+                            <div style={{ width: 28, height: 28, borderRadius: 8, background: C.muted, display: "grid", placeItems: "center" }}>
+                                <Footprints size={14} color={C.foreground} />
+                            </div>
+                        )}
+                    </motion.div>
+                </AnimatePresence>
+                <div style={{ flex: 1, minWidth: 0 }}>
+                    <Swap id={h.title} height={22}>
+                        <span style={{ ...T.cardTitle, color: h.tone ?? C.foreground }}>{h.title}</span>
+                    </Swap>
+                    <Swap id={h.sub} height={18}>
+                        <span style={{ ...T.meta, color: C.mutedForeground }}>{h.sub}</span>
+                    </Swap>
                 </div>
-                <div style={{ flex: 1, minWidth: 0, display: "flex", flexDirection: "column", gap: 2 }}>
-                    <span style={{ ...T.cardTitle, color: C.foreground, whiteSpace: "nowrap" }}>Walk to Kingsland Shops</span>
-                    <span style={{ ...T.meta, color: C.mutedForeground, whiteSpace: "nowrap" }}>Board the 22N at 8:47am</span>
-                </div>
-                <div style={{ height: 30, overflow: "hidden", minWidth: 80, textAlign: "right" }}>
-                    <AnimatePresence initial={false} mode="popLayout">
-                        <motion.div
-                            key={mins}
-                            style={{ ...T.minutes, fontSize: 24, lineHeight: "30px", color: C.live }}
-                            initial={{ y: 30 }}
-                            animate={{ y: 0 }}
-                            exit={{ y: -30 }}
-                            transition={{ duration: 0.4, ease }}
-                        >
-                            {mins}
-                        </motion.div>
-                    </AnimatePresence>
-                </div>
+                {h.value && (
+                    <div style={{ minWidth: 80, display: "flex", flexDirection: "column", alignItems: "flex-end" }}>
+                        <Swap id={h.value} height={h.label ? 26 : 40}>
+                            <span style={{ ...T.minutes, fontSize: 24, color: h.tone ?? C.live }}>{h.value}</span>
+                        </Swap>
+                        {h.label && <span style={{ ...T.metaMedium, fontSize: 11, lineHeight: "14px", color: C.mutedForeground }}>{h.label}</span>}
+                    </div>
+                )}
             </div>
 
             <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
                 <div style={{ position: "relative" }}>
                     <LegBar legs={LEGS} />
                     {/* Progress through the trip */}
-                    <motion.div
-                        style={{ position: "absolute", top: -3, width: 4, height: 32, borderRadius: 2, background: C.live, boxShadow: "0 0 0 2px #fff" }}
-                        initial={{ left: "2%" }}
-                        animate={{ left: later ? "12%" : "6%" }}
-                        transition={{ duration: 0.8, ease }}
-                    />
+                    <div style={{ position: "absolute", top: -3, left: Math.min(markerAt(trip.legs), 360) - 2, width: 4, height: 32, borderRadius: 2, background: arrived ? C.success : C.live, boxShadow: "0 0 0 2px #fff" }} />
                 </div>
-                <div style={{ display: "flex", justifyContent: "space-between" }}>
-                    <span style={{ ...T.metaMedium, color: C.mutedForeground }}>Arrive 9:00am</span>
-                    <span style={{ ...T.metaMedium, color: C.mutedForeground }}>16 min trip</span>
+                <div style={{ display: "flex", justifyContent: "space-between", ...T.metaMedium, color: C.mutedForeground }}>
+                    <span style={{ display: "flex", whiteSpace: "pre" }}>
+                        {arrived ? "Arrived " : "Arrive "}
+                        <Rolling text={trip.arrive} />
+                    </span>
+                    <span>{trip.total} min trip</span>
                 </div>
             </div>
 
-            <div style={{ display: "flex", gap: 14, alignItems: "center" }}>
-                <span style={{ display: "flex", alignItems: "center", gap: 6 }}>
-                    <span style={{ width: 7, height: 7, borderRadius: 4, background: C.success }} />
-                    <span style={{ ...T.meta, color: C.mutedForeground }}>Live</span>
-                </span>
-                <span style={{ ...T.metaMedium, color: C.success }}>On time</span>
-                <span style={{ display: "flex", alignItems: "center", gap: 5 }}>
-                    <ArrowDown size={13} color={C.mutedForeground} />
-                    <span style={{ ...T.meta, color: C.mutedForeground }}>Saved offline</span>
-                </span>
-            </div>
+            {!arrived && (
+                <div style={{ display: "flex", gap: 14, alignItems: "center" }}>
+                    <span style={{ display: "flex", alignItems: "center", gap: 6 }}>
+                        <span style={{ width: 7, height: 7, borderRadius: 4, background: C.success }} />
+                        <span style={{ ...T.meta, color: C.mutedForeground }}>Live</span>
+                    </span>
+                    <span style={{ ...T.metaMedium, color: status === "On time" ? C.success : C.warning }}>{status}</span>
+                    <span style={{ display: "flex", alignItems: "center", gap: 5 }}>
+                        <ArrowDown size={13} color={C.mutedForeground} />
+                        <span style={{ ...T.meta, color: C.mutedForeground }}>Saved offline</span>
+                    </span>
+                </div>
+            )}
 
             <div style={{ display: "flex", gap: 10 }}>
                 <div style={{ flex: 1, height: 48, borderRadius: 12, border: `1px solid ${C.border}`, display: "flex", alignItems: "center", justifyContent: "center", gap: 8 }}>
-                    <RefreshCw size={16} color={C.foreground} />
-                    <span style={{ ...T.bodyMedium, color: C.foreground }}>Find a better route</span>
+                    {arrived ? <Share2 size={16} color={C.foreground} /> : <RefreshCw size={16} color={C.foreground} />}
+                    <span style={{ ...T.bodyMedium, color: C.foreground }}>{arrived ? "Share journey" : "Find a better route"}</span>
                 </div>
-                <div style={{ width: 48, height: 48, borderRadius: 12, border: `1px solid ${C.border}`, display: "grid", placeItems: "center" }}>
-                    <Share2 size={16} color={C.foreground} />
-                </div>
+                {!arrived && (
+                    <div style={{ width: 48, height: 48, borderRadius: 12, border: `1px solid ${C.border}`, display: "grid", placeItems: "center" }}>
+                        <Share2 size={16} color={C.foreground} />
+                    </div>
+                )}
             </div>
 
             <span style={{ ...T.metaMedium, color: C.mutedForeground }}>Your trip</span>
+            <Timeline times={["8:43am", trip.busAt, trip.offAt, trip.arrive]} show={arrived ? [3, 5] : [1, 3]} />
         </div>
     )
 }

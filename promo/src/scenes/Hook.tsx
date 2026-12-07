@@ -48,7 +48,8 @@ export function Hook({ local }: SceneProps) {
     }, [])
 
     return (
-        <div className="layer">
+        // A slow push in, so the line never sits still once it's all there
+        <motion.div className="layer" initial={{ scale: 0.97 }} animate={{ scale: 1.06 }} transition={{ duration: 4.5, ease: "linear" }}>
             <div className="layer" style={{ display: "grid", placeItems: "center" }}>
                 <Words show="lead" slot={slot} />
             </div>
@@ -56,7 +57,7 @@ export function Hook({ local }: SceneProps) {
                 <Words show="again" slot={slot} againRef={again} />
             </motion.div>
             <SideTrain x={x} top={trainTop} />
-        </div>
+        </motion.div>
     )
 }
 

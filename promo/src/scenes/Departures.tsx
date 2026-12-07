@@ -1,7 +1,7 @@
 import { AnimatePresence, motion } from "motion/react"
 import { ArrowRight, ChevronRight, Rss, Search, Settings, Star } from "lucide-react"
 import type { SceneProps } from "../App"
-import { D } from "../timeline"
+import { CUES, D } from "../timeline"
 import { Breakout, copySpot, ease, rise, FadeUp, LiveDot, Phone, PhoneSpot, RevealLines, RISE, StatusBar, useStep } from "../ui"
 import { C, GlassButton, RouteBadge, T, TabBar, font, type RouteName } from "../app-ui"
 
@@ -41,7 +41,7 @@ const BOARDS: Board[] = [
     },
 ]
 
-export const BEATS = [D + 2.0, D + 3.0, D + 3.8]
+const BEATS = [...CUES.departures.ticks]
 
 export function Departures({ local }: SceneProps) {
     const step = useStep(local, BEATS) + 1
@@ -67,15 +67,15 @@ export function Departures({ local }: SceneProps) {
                 style={{ perspective: 1600 }}
                 initial={{ y: RISE, rotate: 8 }}
                 animate={{ y: 0, rotate: 0 }}
-                transition={{ ...rise, delay: D + 0.15 }}
+                transition={{ ...rise, delay: D + 0.05 }}
             >
                 <Phone>
-                    <StatusBar />
+                    <StatusBar time="8:42" />
                     <Home local={local} />
                 </Phone>
             </motion.div>
             {/* The station's board lifts out of the screen, its countdowns still ticking */}
-            <Breakout local={local} show={D + 1.5} from={{ x: 29, y: 290 }} at={{ x: -95, y: 330 }} width={300}>
+            <Breakout local={local} show={CUES.departures.breakout} from={{ x: 29, y: 290 }} at={{ x: -95, y: 330 }} width={300}>
                 <div style={{ padding: 2 }}>
                     <MiniBoard board={BOARDS[0]} step={step} bare />
                 </div>
@@ -111,14 +111,14 @@ function Home({ local }: SceneProps) {
 
             <div style={{ padding: "8px 16px 0" }}>
                 <div style={{ ...font.semibold, fontSize: 24, color: C.foreground, marginTop: 4 }}>Good morning</div>
-                <div style={{ ...T.meta, color: C.mutedForeground, marginTop: 2 }}>Sunday 6 December · Auckland</div>
+                <div style={{ ...T.meta, color: C.mutedForeground, marginTop: 2 }}>Monday 7 December · Auckland</div>
 
                 {/* The Go bar: the next way to a saved place */}
                 <motion.div
                     style={{ display: "flex", alignItems: "center", gap: 12, padding: "12px 14px", borderRadius: 12, background: C.primary, marginTop: 16 }}
                     initial={{ opacity: 0, y: 20 }}
                     animate={{ opacity: 1, y: 0 }}
-                    transition={{ duration: 0.6, ease, delay: D + 0.6 }}
+                    transition={{ duration: 0.5, ease, delay: D + 0.4 }}
                 >
                     <div style={{ width: 34, height: 34, borderRadius: 17, background: C.primaryForeground, display: "grid", placeItems: "center", flex: "none" }}>
                         <ArrowRight size={18} color={C.primary} strokeWidth={2.5} />
@@ -143,7 +143,7 @@ function Home({ local }: SceneProps) {
                             key={b.name}
                             initial={{ opacity: 0, y: 40 }}
                             animate={{ opacity: 1, y: 0 }}
-                            transition={{ duration: 0.6, ease, delay: D + 0.8 + i * 0.12 }}
+                            transition={{ duration: 0.5, ease, delay: D + 0.5 + i * 0.1 }}
                         >
                             <MiniBoard board={b} step={step} />
                         </motion.div>

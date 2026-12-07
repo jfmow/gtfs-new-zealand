@@ -206,6 +206,8 @@ export function Phone({
                     inset: 13,
                     borderRadius: 55,
                     overflow: "hidden",
+                    // Its own layers: no screen's z-index rises over the frame and its island.
+                    isolation: "isolate",
                     background: screen,
                     fontFamily: "var(--font)",
                     fontFeatureSettings: '"ss01", "cv11", "tnum"',
@@ -230,44 +232,99 @@ export function Phone({
     )
 }
 
-export function StatusBar({ time = "8:42", color = "var(--fg)" }: { time?: string; color?: string }) {
+/** Text whose changed characters roll up into place, as iOS's clocks do. */
+export function Rolling({ text, duration = 0.3, style }: { text: string; duration?: number; style?: CSSProperties }) {
     return (
-        <div
-            style={{
-                position: "absolute",
-                top: 20,
-                left: 0,
-                right: 0,
-                padding: "0 34px 0 44px",
-                display: "flex",
-                justifyContent: "space-between",
-                alignItems: "center",
-                fontSize: 17,
-                fontWeight: 600,
-                color,
-                zIndex: 11,
-            }}
-        >
-            <span>{time}</span>
-            <span style={{ display: "flex", gap: 6, alignItems: "flex-end" }}>
-                {[6, 9, 12, 15].map((h) => (
-                    <span key={h} style={{ width: 4, height: h, borderRadius: 2, background: color }} />
-                ))}
-                <span
-                    style={{
-                        marginLeft: 6,
-                        width: 26,
-                        height: 13,
-                        borderRadius: 4,
-                        border: `1.5px solid ${color}`,
-                        padding: 1.5,
-                        display: "flex",
-                    }}
-                >
-                    <span style={{ width: "75%", background: color, borderRadius: 2 }} />
+        <span style={{ display: "inline-flex", fontVariantNumeric: "tabular-nums", whiteSpace: "pre", ...style }}>
+            {[...text].map((ch, i) => (
+                // Counted from the end, so "8:59" to "10:00" would keep its minutes in place.
+                <span key={text.length - i} style={{ position: "relative", overflow: "hidden", display: "inline-block" }}>
+                    <AnimatePresence initial={false} mode="popLayout">
+                        <motion.span
+                            key={ch}
+                            style={{ display: "inline-block" }}
+                            initial={{ y: "100%", opacity: 0 }}
+                            animate={{ y: "0%", opacity: 1 }}
+                            exit={{ y: "-100%", opacity: 0 }}
+                            transition={{ duration, ease }}
+                        >
+                            {ch}
+                        </motion.span>
+                    </AnimatePresence>
                 </span>
-            </span>
-        </div>
+            ))}
+        </span>
+    )
+}
+
+/** The phone's clock: each `[seconds into the scene, time]` in turn. */
+export type ClockTimes = readonly (readonly [number, string])[]
+export function useClock(local: MotionValue<number>, times: ClockTimes) {
+    return times[Math.max(0, useStep(local, times.map(([at]) => at)))][1]
+}
+
+/** The dynamic island in the frame: 126pt wide, centred, on the status bar's middle line. */
+const ISLAND = { width: 126, middle: 30.5 }
+const SYSTEM = 'system-ui, -apple-system, "SF Pro Text", sans-serif'
+
+/**
+ * iOS 18's status bar on an iPhone 16: the time centred left of the dynamic
+ * island; signal, Wi-Fi and battery centred right of it. No `time` on the Lock
+ * Screen, where iOS leaves it to the big clock.
+ */
+export function StatusBar({ time, color = "var(--fg)" }: { time?: string; color?: string }) {
+    const side: CSSProperties = {
+        position: "absolute",
+        top: ISLAND.middle - 11,
+        height: 22,
+        width: `calc(50% - ${ISLAND.width / 2}px)`,
+        display: "flex",
+        alignItems: "center",
+        justifyContent: "center",
+        color,
+        zIndex: 11,
+    }
+    return (
+        <>
+            {time && (
+                <div style={{ ...side, left: 0, fontFamily: SYSTEM, fontSize: 17, fontWeight: 600, letterSpacing: "-0.02em", lineHeight: "22px" }}>
+                    <Rolling text={time} />
+                </div>
+            )}
+            <div style={{ ...side, right: 0, gap: 7 }}>
+                {/* Cellular: four rounded bars */}
+                <svg width="19.2" height="12.2" viewBox="0 0 19.2 12.2" fill="currentColor">
+                    <rect x="0" y="8.2" width="3.2" height="4" rx="1" />
+                    <rect x="5.33" y="5.8" width="3.2" height="6.4" rx="1" />
+                    <rect x="10.67" y="3" width="3.2" height="9.2" rx="1" />
+                    <rect x="16" y="0" width="3.2" height="12.2" rx="1" />
+                </svg>
+                <Wifi />
+                {/* Battery: a faint outline and cap, about 80% full */}
+                <svg width="27.4" height="13" viewBox="0 0 27.4 13" fill="none">
+                    <rect x="0.5" y="0.5" width="24" height="12" rx="3.8" stroke="currentColor" strokeOpacity="0.38" />
+                    <path d="M26 4.4v4.2a2.3 2.3 0 0 0 0-4.2Z" fill="currentColor" fillOpacity="0.42" />
+                    <rect x="2" y="2" width="16.8" height="9" rx="2.5" fill="currentColor" />
+                </svg>
+            </div>
+        </>
+    )
+}
+
+/** Wi-Fi: two arcs and a wedge, cut from one fan by its centre's rings. */
+function Wifi() {
+    const cx = 8.55
+    const cy = 12
+    const HALF = (45 * Math.PI) / 180
+    const at = (r: number, side: 1 | -1) => `${(cx + side * r * Math.sin(HALF)).toFixed(2)} ${(cy - r * Math.cos(HALF)).toFixed(2)}`
+    const band = (inner: number, outer: number) =>
+        `M${at(outer, -1)} A${outer} ${outer} 0 0 1 ${at(outer, 1)} L${at(inner, 1)} A${inner} ${inner} 0 0 0 ${at(inner, -1)}Z`
+    return (
+        <svg width="17.1" height="12.3" viewBox="0 0 17.1 12.3" fill="currentColor" stroke="currentColor" strokeWidth="0.5" strokeLinejoin="round">
+            <path d={band(9.1, 11.5)} />
+            <path d={band(5.1, 7.5)} />
+            <path d={`M${cx} ${cy - 0.2} L${at(3.5, -1)} A3.5 3.5 0 0 1 ${at(3.5, 1)}Z`} />
+        </svg>
     )
 }
 
@@ -297,7 +354,18 @@ export function WalkIcon({ size = 22, color = "#fff" }: { size?: number; color?:
  * Positions a scene's phone: at `at` in 16:9, centred under the copy (and a
  * little larger) in 9:16. Entrance animations go on a motion.div inside.
  */
-export function PhoneSpot({ at, children, tilt = -6 }: { at: { left: number; top: number }; children: ReactNode; tilt?: number }) {
+export function PhoneSpot({
+    at,
+    children,
+    tilt = -6,
+    flat = false,
+}: {
+    at: { left: number; top: number }
+    children: ReactNode
+    tilt?: number
+    /** Face on and at rest, for the camera to go into the screen. */
+    flat?: boolean
+}) {
     tilt = VERTICAL ? tilt / 2 : tilt
     const v = VERTICAL ? V_PHONE : { ...at, scale: 1 }
     return (
@@ -306,8 +374,8 @@ export function PhoneSpot({ at, children, tilt = -6 }: { at: { left: number; top
             <motion.div
                 style={{ transformStyle: "preserve-3d" }}
                 initial={{ scale: 0.97, rotateY: tilt, rotateX: 4 }}
-                animate={{ scale: 1.03, rotateY: tilt * 0.35, rotateX: 1 }}
-                transition={{ duration: 6, ease: [0.4, 0, 0.2, 1] }}
+                animate={flat ? { scale: 1, rotateY: 0, rotateX: 0 } : { scale: 1.03, rotateY: tilt * 0.35, rotateX: 1 }}
+                transition={flat ? { duration: 0.8, ease: [0.4, 0, 0.2, 1] } : { duration: 6, ease: [0.4, 0, 0.2, 1] }}
             >
                 {children}
             </motion.div>
@@ -328,6 +396,7 @@ export function Breakout({
     at,
     width,
     zoom = 1.35,
+    float = 8,
     children,
 }: {
     local: MotionValue<number>
@@ -338,6 +407,8 @@ export function Breakout({
     /** Width of the content at the phone's own scale; the card is `zoom` times larger. */
     width: number
     zoom?: number
+    /** How far it bobs. */
+    float?: number
     children: ReactNode
 }) {
     const shown = useAfter(local, show)
@@ -354,7 +425,7 @@ export function Breakout({
                     exit={{ x: from.x, y: from.y, scale: 0.72, opacity: 0, filter: "blur(10px)", transition: { duration: 0.4, ease: [0.4, 0, 0.2, 1] } }}
                     transition={{ type: "spring", stiffness: 170, damping: 22 }}
                 >
-                    <motion.div animate={{ y: [0, -8, 0] }} transition={{ duration: 3.2, repeat: Infinity, ease: "easeInOut" }}>
+                    <motion.div animate={{ y: [0, -float, 0] }} transition={{ duration: 3.2, repeat: Infinity, ease: "easeInOut" }}>
                         <GlassCard>
                             <div style={{ zoom }}>{children}</div>
                         </GlassCard>

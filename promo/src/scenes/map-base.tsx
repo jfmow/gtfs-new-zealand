@@ -22,19 +22,19 @@ export const projectPath = (d: string, v: View) =>
 
 /** Land, parks, roads, water and suburb names, as SVG to sit inside an <svg>. */
 export type Base = typeof map.base
-export function BaseMap({ view = FULL, fade, labels = true, base = map.base }: { view?: View; fade?: number; labels?: boolean; base?: Base }) {
+export function BaseMap({ view = FULL, fade, labels = true, base = map.base, weight = 1 }: { view?: View; fade?: number; labels?: boolean; base?: Base; /** Road widths, for views zoomed in close. */ weight?: number }) {
     const show = (delay: number) =>
         fade === undefined ? {} : { initial: { opacity: 0 }, animate: { opacity: 1 }, transition: { duration: 0.6, delay: fade + delay } }
     const [tx, ty] = project(view, [0, 0])
     return (
         <g transform={`translate(${tx} ${ty}) scale(${view.scale})`}>
             <motion.path d={base.park} fill="#cfe8c4" {...show(-0.3)} />
-            <motion.path d={base.minor} stroke="#ffffff" strokeWidth={1.3} fill="none" strokeLinecap="round" {...show(-0.25)} />
+            <motion.path d={base.minor} stroke="#ffffff" strokeWidth={1.3 * weight} fill="none" strokeLinecap="round" {...show(-0.25)} />
             <motion.g {...show(-0.2)}>
-                <path d={base.major} stroke="#ddd6ca" strokeWidth={5} fill="none" strokeLinecap="round" strokeLinejoin="round" />
-                <path d={base.major} stroke="#ffffff" strokeWidth={3.4} fill="none" strokeLinecap="round" strokeLinejoin="round" />
-                <path d={base.motorway} stroke="#e8b54d" strokeWidth={6} fill="none" strokeLinecap="round" strokeLinejoin="round" />
-                <path d={base.motorway} stroke="#fcd97f" strokeWidth={4.2} fill="none" strokeLinecap="round" strokeLinejoin="round" />
+                <path d={base.major} stroke="#ddd6ca" strokeWidth={5 * weight} fill="none" strokeLinecap="round" strokeLinejoin="round" />
+                <path d={base.major} stroke="#ffffff" strokeWidth={3.4 * weight} fill="none" strokeLinecap="round" strokeLinejoin="round" />
+                <path d={base.motorway} stroke="#e8b54d" strokeWidth={6 * weight} fill="none" strokeLinecap="round" strokeLinejoin="round" />
+                <path d={base.motorway} stroke="#fcd97f" strokeWidth={4.2 * weight} fill="none" strokeLinecap="round" strokeLinejoin="round" />
             </motion.g>
             <path d={base.water} fill="#a9d3f2" />
             {labels && base.labels.map((s, i) => (

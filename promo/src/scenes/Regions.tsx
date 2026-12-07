@@ -30,7 +30,8 @@ export function Regions({ local }: SceneProps) {
     const current = REGIONS[Math.max(0, step)]
 
     return (
-        <div className="layer" style={{ display: "grid", placeItems: "center" }}>
+        // A slow push in, so the last region doesn't sit still
+        <motion.div className="layer" style={{ display: "grid", placeItems: "center" }} initial={{ scale: 0.98 }} animate={{ scale: 1.05 }} transition={{ duration: 4.5, ease: "linear" }}>
             <FadeUp delay={D} className="eyebrow" style={{ position: "absolute", top: TOP.eyebrow }}>
                 Wherever you ride
             </FadeUp>
@@ -98,17 +99,22 @@ export function Regions({ local }: SceneProps) {
 
             <AnimatePresence>
                 {settled && (
-                    <motion.div
-                        className="sub"
-                        style={{ position: "absolute", top: TOP.tagline, fontSize: 36 }}
-                        initial={{ opacity: 0, y: 10 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        transition={{ duration: 0.5, ease, delay: 0.3 }}
-                    >
-                        Five regions. One app.
-                    </motion.div>
+                    <div className="sub" style={{ position: "absolute", top: TOP.tagline, fontSize: 40, display: "flex", gap: "0.26em" }}>
+                        {/* A beat apart */}
+                        {["Five regions.", "One app."].map((t, i) => (
+                            <motion.span
+                                key={t}
+                                className={i ? "accent" : undefined}
+                                initial={{ opacity: 0, y: 14, filter: "blur(8px)" }}
+                                animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+                                transition={{ duration: 0.45, ease, delay: 0.25 + i * 0.5 }}
+                            >
+                                {t}
+                            </motion.span>
+                        ))}
+                    </div>
                 )}
             </AnimatePresence>
-        </div>
+        </motion.div>
     )
 }

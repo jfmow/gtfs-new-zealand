@@ -1,8 +1,8 @@
-import { motion } from "motion/react"
+import { AnimatePresence, motion } from "motion/react"
 import { ListFilter, LocateFixed, Rss, Settings } from "lucide-react"
 import type { SceneProps } from "../App"
-import { D } from "../timeline"
-import { copySpot, ease, FadeUp, LiveDot, Phone, PhoneSpot, RevealLines, spring, StatusBar } from "../ui"
+import { CUES, D } from "../timeline"
+import { copySpot, ease, FadeUp, LiveDot, Phone, PhoneSpot, RevealLines, Rolling, spring, StatusBar, useClock, useStep } from "../ui"
 import { VERTICAL } from "../format"
 import { C, GlassButton, RouteBadge, StopMarker, T, TabBar, VehicleTag, font, type Mode, type RouteName } from "../app-ui"
 import { BaseMap, map, MapCredit } from "./map-base"
@@ -35,7 +35,17 @@ const VEHICLES: Vehicle[] = [
 /** The lines drawn under the vehicles: one direction of each route. */
 const DRAWN = ["S-C:1", "O-W:1", "E-W:1", "TMK:1", "OUT:0", "CTY:0", "DEV:1", "MTIA:1"]
 
-export function LiveMap(_: SceneProps) {
+/** The callout, live: the train gets a stop closer, then it's the ferry's turn. */
+const CALLOUT: { stop: string; route: RouteName; to: string; facts: string[]; mins: string }[] = [
+    { stop: "Panmure", route: "E-W", to: "Manukau", facts: ["2 stops away", "6 cars", "Seats free"], mins: "4 min" },
+    { stop: "Panmure", route: "E-W", to: "Manukau", facts: ["1 stop away", "6 cars", "Seats free"], mins: "3 min" },
+    { stop: "Devonport", route: "DEV", to: "Devonport", facts: ["Next stop", "Seats free"], mins: "2 min" },
+    { stop: "Devonport", route: "DEV", to: "Devonport", facts: ["Next stop", "Seats free"], mins: "1 min" },
+]
+
+export function LiveMap({ local }: SceneProps) {
+    const call = CALLOUT[useStep(local, [...CUES.map.ticks]) + 1]
+    const clock = useClock(local, [[0, "8:42"], [CUES.map.ticks[0], "8:43"]])
     return (
         <div className="layer">
             <PhoneSpot at={{ left: 140, top: 100 }} tilt={VERTICAL ? 0 : 6}>
@@ -46,7 +56,7 @@ export function LiveMap(_: SceneProps) {
             >
                 <Phone screen="#f2efe9">
                     <MapScreen />
-                    <StatusBar />
+                    <StatusBar time={clock} />
                 </Phone>
             </motion.div>
             </PhoneSpot>
@@ -71,24 +81,34 @@ export function LiveMap(_: SceneProps) {
                 }}
                 initial={{ opacity: 0, scale: 0.7, x: -120, filter: "blur(10px)" }}
                 animate={{ opacity: 1, scale: 1, x: 0, filter: "blur(0px)" }}
-                transition={{ ...spring, delay: D + 2.1 }}
+                transition={{ ...spring, delay: CUES.map.callout }}
             >
-                <div style={{ ...T.cardTitle, color: C.foreground, padding: "12px 14px 8px" }}>Panmure</div>
-                <div style={{ display: "flex", alignItems: "center", gap: 12, padding: "10px 14px 12px", borderTop: "1px solid rgba(13,26,18,0.08)" }}>
-                    <div style={{ minWidth: 44 }}>
-                        <RouteBadge name="E-W" />
-                    </div>
-                    <div style={{ flex: 1 }}>
-                        <div style={{ ...T.bodyMedium, color: C.foreground }}>Manukau</div>
-                        <div style={{ ...T.meta, color: C.mutedForeground, display: "flex", gap: 10, whiteSpace: "nowrap" }}>
-                            <span>2 stops away</span>
-                            <span>6 cars</span>
-                            <span>Seats free</span>
+                <AnimatePresence initial={false} mode="popLayout">
+                    <motion.div
+                        key={call.stop}
+                        initial={{ y: 40, opacity: 0, filter: "blur(8px)" }}
+                        animate={{ y: 0, opacity: 1, filter: "blur(0px)" }}
+                        exit={{ y: -40, opacity: 0, filter: "blur(8px)" }}
+                        transition={{ duration: 0.4, ease }}
+                    >
+                        <div style={{ ...T.cardTitle, color: C.foreground, padding: "12px 14px 8px" }}>{call.stop}</div>
+                        <div style={{ display: "flex", alignItems: "center", gap: 12, padding: "10px 14px 12px", borderTop: "1px solid rgba(13,26,18,0.08)" }}>
+                            <div style={{ minWidth: 44 }}>
+                                <RouteBadge name={call.route} />
+                            </div>
+                            <div style={{ flex: 1 }}>
+                                <div style={{ ...T.bodyMedium, color: C.foreground }}>{call.to}</div>
+                                <div style={{ ...T.meta, color: C.mutedForeground, display: "flex", gap: 10, whiteSpace: "nowrap" }}>
+                                    {call.facts.map((f) => (
+                                        <span key={f}>{f}</span>
+                                    ))}
+                                </div>
+                            </div>
+                            <Rss size={11} color={C.live} strokeWidth={2.6} />
+                            <Rolling text={call.mins} style={{ ...T.minutes, color: C.live }} />
                         </div>
-                    </div>
-                    <Rss size={11} color={C.live} strokeWidth={2.6} />
-                    <span style={{ ...T.minutes, color: C.live }}>4 min</span>
-                </div>
+                    </motion.div>
+                </AnimatePresence>
             </motion.div>
 
             <div style={copySpot({ left: 1110, top: 330, width: 740 })}>
@@ -114,12 +134,12 @@ function MapScreen() {
     return (
         <div style={{ position: "absolute", inset: 0 }}>
             <svg width={394} height={854} style={{ position: "absolute", inset: 0 }}>
-                <BaseMap fade={D + 0.5} />
+                <BaseMap fade={D + 0.35} />
 
                 {/* Route lines, in the feed's colours: rail bold, buses fine, ferries dashed */}
                 {DRAWN.map((key, i) => {
                     const r = ROUTE_LINES[key]
-                    const draw = { initial: { pathLength: 0 }, animate: { pathLength: 1 }, transition: { duration: 1.2, ease, delay: D + 0.5 + i * 0.07 } }
+                    const draw = { initial: { pathLength: 0 }, animate: { pathLength: 1 }, transition: { duration: 1.2, ease, delay: D + 0.35 + i * 0.06 } }
                     if (r.mode === "train")
                         return (
                             <g key={key}>
@@ -144,7 +164,7 @@ function MapScreen() {
                         style={{ position: "absolute", left: s.x - r, top: s.y - r, zIndex: 1 }}
                         initial={{ scale: 0 }}
                         animate={{ scale: 1 }}
-                        transition={{ type: "spring", stiffness: 500, damping: 16, delay: D + 1.1 + i * 0.05 }}
+                        transition={{ type: "spring", stiffness: 500, damping: 16, delay: D + 0.85 + i * 0.04 }}
                     >
                         <StopMarker major={major} mode={s.mode as Mode} />
                     </motion.div>
@@ -170,7 +190,7 @@ function MapScreen() {
                         animate={{ offsetDistance: `${v.to}px`, scale: 1 }}
                         transition={{
                             offsetDistance: { duration: 5.5, ease: "linear", delay: D + 0.4 },
-                            scale: { type: "spring", stiffness: 400, damping: 15, delay: D + 1.4 + i * 0.06 },
+                            scale: { type: "spring", stiffness: 400, damping: 15, delay: D + 1.0 + i * 0.05 },
                         }}
                     >
                         <VehicleTag name={r.name} mode={r.mode} />
@@ -183,7 +203,7 @@ function MapScreen() {
                 style={{ position: "absolute", left: 118, top: 322, zIndex: 1 }}
                 initial={{ scale: 0 }}
                 animate={{ scale: 1 }}
-                transition={{ ...spring, delay: D + 1.6 }}
+                transition={{ ...spring, delay: D + 1.2 }}
             >
                 <div style={{ width: 20, height: 20, borderRadius: 10, background: "#0a84ff", border: "3px solid #fff", boxShadow: "0 0 0 8px rgba(10,132,255,0.2)" }} />
             </motion.div>

@@ -1,11 +1,13 @@
 import { motion } from "motion/react"
 import type { SceneProps } from "../App"
-import { D } from "../timeline"
-import { ease, spring } from "../ui"
+import { CUES, D } from "../timeline"
+import { ease, spring, useStep } from "../ui"
 
 const PLATFORMS = ["iPhone", "Android", "Web"]
 
-export function Outro(_: SceneProps) {
+export function Outro({ local }: SceneProps) {
+    // The dark pill steps along the platforms, a beat each
+    const on = useStep(local, [...CUES.outro.highlight]) + 1
     return (
         <div className="layer" style={{ display: "grid", placeItems: "center" }}>
             <motion.div
@@ -20,7 +22,12 @@ export function Outro(_: SceneProps) {
                 animate={{ scale: 1, opacity: 1 }}
                 transition={{ duration: 1.6, ease, delay: D }}
             />
-            <div style={{ display: "flex", flexDirection: "column", alignItems: "center", position: "relative" }}>
+            <motion.div
+                style={{ display: "flex", flexDirection: "column", alignItems: "center", position: "relative" }}
+                initial={{ scale: 0.98 }}
+                animate={{ scale: 1.05 }}
+                transition={{ duration: 4, ease: "linear" }}
+            >
                 <motion.img
                     src="./app-icon.png"
                     width={200}
@@ -57,24 +64,22 @@ export function Outro(_: SceneProps) {
                             style={{
                                 padding: "14px 30px",
                                 borderRadius: 99,
-                                border: i === 0 ? "1px solid var(--fg)" : "1px solid rgba(255,255,255,0.9)",
+                                border: "1px solid rgba(255,255,255,0.9)",
                                 fontSize: 28,
                                 fontWeight: 600,
                                 letterSpacing: "-0.01em",
-                                background: i === 0 ? "var(--fg)" : "rgba(255,255,255,0.7)",
                                 backdropFilter: "blur(16px)",
                                 boxShadow: "0 1px 0 #fff inset, 0 16px 34px -14px rgba(13,26,18,0.3)",
-                                color: i === 0 ? "var(--bg)" : "var(--fg)",
                             }}
-                            initial={{ opacity: 0, y: 30, filter: "blur(10px)" }}
-                            animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
-                            transition={{ ...spring, delay: D + 1.1 + i * 0.1 }}
+                            initial={{ opacity: 0, y: 30, filter: "blur(10px)", background: i === 0 ? "#0d1a12" : "#ffffff", color: i === 0 ? "#f6f9f6" : "#0d1a12" }}
+                            animate={{ opacity: 1, y: 0, filter: "blur(0px)", background: i === on ? "#0d1a12" : "#ffffff", color: i === on ? "#f6f9f6" : "#0d1a12" }}
+                            transition={{ ...spring, delay: CUES.outro.platforms + i * 0.1, background: { duration: 0.3 }, color: { duration: 0.3 } }}
                         >
                             {p}
                         </motion.div>
                     ))}
                 </div>
-            </div>
+            </motion.div>
         </div>
     )
 }

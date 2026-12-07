@@ -4,13 +4,15 @@
 //
 //   node audio/synth.mjs
 import { writeFileSync, mkdirSync } from "node:fs"
-import { STARTS, TOTAL, D, BEAT, CUT, WIPE } from "../src/timeline.ts"
+import { SCENES, STARTS, TOTAL, D, BEAT, CUT, CUES, WIPE } from "../src/timeline.ts"
 
 const SR = 48000
 const LEN = Math.round(TOTAL * SR)
 const BAR = BEAT * 4
 
-const S = Object.fromEntries(["intro", "hook", "departures", "map", "planner", "lock", "regions", "outro"].map((id, i) => [id, STARTS[i]]))
+const S = Object.fromEntries(SCENES.map((s, i) => [s.id, STARTS[i]]))
+/** The bar each scene starts on: the music's sections follow the scenes. */
+const B = Object.fromEntries(SCENES.map((s, i) => [s.id, Math.round(STARTS[i] / BAR)]))
 /** Seconds of bar `n` (and beat `b` within it). Bar 0 starts at the first cut point. */
 const at = (n, b = 0) => CUT + n * BAR + b * BEAT
 
@@ -148,6 +150,10 @@ function whoosh(t, len, { peak = len / 2, from = -0.8, to = 0.8, gain = 1, lo = 
     const n = svf(noise(len), (s) => lo + (hi - lo) * shape(s), 2.2, "bp")
     place(sfx, t, env(n, shape), { gain: 0.5 * gain, pan: (p) => from + (to - from) * p, verb: 0.15 })
 }
+/** An alert in the trip: two soft bells, rising for news, falling for trouble. */
+function chime(t, notes, gain = 1, pan = 0) {
+    notes.forEach((m, i) => bell(t + i * 0.09, m, 0.42 * gain, pan + i * 0.1))
+}
 function tick(t, gain = 1, pan = 0, freq = 3200) {
     const x = env(svf(noise(0.02), freq, 4, "bp"), (s) => Math.exp(-s * 300))
     place(sfx, t, x, { gain: 0.5 * gain, pan })
@@ -240,66 +246,86 @@ function grooveBar(n, { arp = false, drums = true } = {}) {
     }
 }
 
-// Intro, bars 0-1: chords fade in; the icon and wordmark get a soft bell each
+// Intro: chords fade in; the icon and wordmark get a soft bell each
 pad(0, CHORDS[0].keys, CUT + BAR * 2 - 0.1, { gain: 0.7, bright: 700, attack: 0.6 })
 keys(at(0), CHORDS[0].keys, BAR, 0.8)
 keys(at(1), CHORDS[1].keys, BAR, 0.8)
 roundBass(at(0), 36, BAR * 2 - 0.2, 0.7)
-;[79, 84, 88].forEach((m, i) => bell(S.intro + 1.45 + i * 0.08, m, 0.45, -0.3 + i * 0.3))
-;[76, 79].forEach((m, i) => bell(S.intro + 2.2 + i * 0.1, m + 12, 0.3, 0.3 - i * 0.2))
+;[79, 84, 88].forEach((m, i) => bell(S.intro + 1.1 + i * 0.08, m, 0.45, -0.3 + i * 0.3))
+CUES.intro.tagline.forEach((t, i) => bell(S.intro + t, [76, 79, 84, 88][i], i === 3 ? 0.4 : 0.22, -0.3 + i * 0.2)) // the tagline, a mode a beat
 
-// Hook, bars 2-3: shaker comes in under the words; the train passes gently
-for (let n = 2; n < 4; n++) {
+// Hook: shaker comes in under the words; the train passes gently
+for (let n = B.hook; n < B.departures; n++) {
     grooveBar(n, { drums: false })
-    for (let k = 0; k < 8; k++) shaker(at(n, k / 2), (k % 2 ? 0.5 : 0.8) * (n === 2 ? 0.6 : 1))
+    for (let k = 0; k < 8; k++) shaker(at(n, k / 2), (k % 2 ? 0.5 : 0.8) * (n === B.hook ? 0.6 : 1))
 }
 ;["Never", "miss", "your", "train"].forEach((_, i) => tick(S.hook + D + i * 0.12 + 0.05, 0.4, -0.3 + i * 0.2, 2600 + i * 300))
 for (const [i, t] of [1.0, 1.25, 1.5].entries()) tick(S.hook + D + t, 0.5, 0.1 * i, 2800 + i * 400) // train → bus → ferry → ride
 trainPass(S.hook + D + 1.72 - 0.15, 1.7)
 ;[72, 76, 79].forEach((m, i) => bell(S.hook + D + 2.37 + i * 0.05, m, 0.5, -0.2 + i * 0.2)) // "again."
 
-// Departures to the Lock Screen, bars 4-17: the groove, with an arpeggio from the map on
-for (let n = 4; n < 18; n++) grooveBar(n, { arp: n >= 7 })
+// Departures to the Lock Screen: the groove, with an arpeggio from the map on
+for (let n = B.departures; n < B.regions; n++) grooveBar(n, { arp: n >= B.map })
 
-// Scene sound effects, all taken from the scenes' own delays
-for (let i = 0; i < 3; i++) tick(S.departures + D + 0.8 + i * 0.12 + 0.08, 0.35, 0.6, 2600) // stop cards land
-tick(S.departures + D + 2.0, 0.4, 0.5, 2400) // countdowns tick down
-pop(S.departures + D + 3.0, 76, 0.5, 0.5)
-pop(S.departures + D + 3.8, 84, 0.5, 0.5) // "Now"
-for (let i = 0; i < 8; i++) pop(S.map + D + 1.1 + i * 0.05, 84 + (i % 4) * 3, 0.25, -0.5 + i * 0.05)
-pop(S.map + D + 2.1, 88, 0.45, -0.1) // callout card
-for (let i = 0; i < "AUT City Campus".length; i++) if ("AUT City Campus"[i] !== " ") tick(S.planner + D + 0.9 + i * 0.05 + 0.02, 0.35, 0.2, 3000 + (i % 3) * 400)
-for (let i = 0; i < 3; i++) whoosh(S.planner + D + 1.6 + i * 0.12, 0.5, { gain: 0.12, from: 0.6, to: 0.4, lo: 600, hi: 2500 })
-tick(S.planner + D + 3.0, 0.6, 0.4, 1400) // tap the plan
-whoosh(S.planner + D + 3.1, 0.55, { gain: 0.18, from: 0.8, to: 0.2, lo: 400, hi: 2200 }) // Journey slides in
-tick(S.planner + D + 4.9, 0.6, 0.4, 1400) // "Start this journey"
-whoosh(S.planner + D + 5.0, 0.55, { gain: 0.18, from: 0.8, to: 0.2, lo: 400, hi: 2200 }) // the tracker
-tick(S.planner + D + 6.95, 0.35, 0.4, 2400) // countdown ticks over
-;[84, 88].forEach((m, i) => bell(S.planner + D + 7.95 + i * 0.1, m, 0.5, 0.4)) // "Your bus is arriving"
-whoosh(S.lock + D + 0.1, 0.8, { gain: 0.15, from: 0.5, to: 0.5, lo: 200, hi: 1500 }) // phone rises
-for (const t of [1.4, 2.2, 3.0]) tick(S.lock + D + t, 0.35, 0.5, 2800) // stops away counting down
-;[88, 84, 91].forEach((m, i) => bell(S.lock + D + 3.1 + i * 0.11, m, 0.55, 0.5)) // notification chime
+// Scene sound effects, all taken from the scenes' own cues
+for (let i = 0; i < 3; i++) tick(S.departures + D + 0.5 + i * 0.1 + 0.08, 0.35, 0.6, 2600) // stop cards land
+{
+    const [down, out, now] = CUES.departures.ticks
+    tick(S.departures + down, 0.4, 0.5, 2400) // countdowns tick down
+    pop(S.departures + out, 76, 0.5, 0.5)
+    pop(S.departures + now, 84, 0.5, 0.5) // "Now"
+}
+for (let i = 0; i < 8; i++) pop(S.map + D + 0.85 + i * 0.04, 84 + (i % 4) * 3, 0.25, -0.5 + i * 0.05)
+pop(S.map + CUES.map.callout, 88, 0.45, -0.1) // callout card
+CUES.map.ticks.forEach((t, i) => (i === 1 ? pop(S.map + t, 86, 0.4, -0.1) : tick(S.map + t, 0.4, -0.1, 2400))) // it ticks, moves to the ferry, ticks
 
-// Regions, bars 18-19: a soft pluck chord per region
+// The planner, then the trip
+const P = CUES.planner
+const p = (t) => S.planner + t
+for (let i = 0; i < "AUT City Campus".length; i++) if ("AUT City Campus"[i] !== " ") tick(p(P.type + (i + 1) * P.typeStep), 0.35, 0.2, 3000 + (i % 3) * 400)
+for (let i = 0; i < 3; i++) whoosh(p(P.results - 0.1 + i * 0.1), 0.5, { gain: 0.12, from: 0.6, to: 0.4, lo: 600, hi: 2500 })
+tick(p(P.tap), 0.6, 0.4, 1400) // tap the plan
+whoosh(p(P.detail - 0.05), 0.55, { gain: 0.18, from: 0.8, to: 0.2, lo: 400, hi: 2200 }) // Journey slides in
+tick(p(P.start), 0.6, 0.4, 1400) // "Start this journey"
+whoosh(p(P.zoomIn[0]), P.zoomIn[1] - P.zoomIn[0] + 0.15, { peak: 0.5, gain: 0.32, from: 0.6, to: 0, lo: 200, hi: 2000 }) // into the phone
+chime(p(P.late[0]), [81, 76]) // "Your bus is 2 min late"
+chime(p(P.missed), [79, 74], 1.1, -0.3) // "Missed the 22N?"
+tick(p(P.reroute), 0.6, -0.3, 1400) // tap "New route"
+chime(p(P.reroute + 0.2), [79, 84], 0.9) // found
+pop(p(P.board), 72, 0.6) // on the bus
+whoosh(p(P.board + 0.2), P.alight - P.board - 0.2, { peak: 1, gain: 0.14, from: -0.4, to: 0.4, lo: 120, hi: 700 }) // the ride
+chime(p(P.detour[0]), [81, 76], 0.9, 0.3) // "Detour on Symonds Street"
+chime(p(P.getOff[0]), [84, 88]) // "Get off at the next stop"
+pop(p(P.alight), 76, 0.6) // off
+;[79, 84, 88].forEach((m, i) => bell(p(P.arrive) + i * 0.08, m, 0.5, -0.2 + i * 0.2)) // arrived
+whoosh(p(P.zoomOut[0] + 0.05), P.zoomOut[1] - P.zoomOut[0] + 0.1, { peak: 0.4, gain: 0.25, from: 0, to: 0.6, lo: 200, hi: 1800 }) // back out
+
+whoosh(S.lock + D, 0.8, { gain: 0.15, from: 0.5, to: 0.5, lo: 200, hi: 1500 }) // phone rises
+for (const t of CUES.lock.stops.slice(1)) tick(S.lock + t, 0.35, 0.5, 2800) // stops away counting down
+;[88, 84, 91].forEach((m, i) => bell(S.lock + CUES.lock.notify + i * 0.11, m, 0.55, 0.5)) // notification chime
+
+// Regions: a soft pluck chord per region
 ;[0, 1, 2, 3, 4].forEach((i) => {
     const t = S.regions + D + 0.45 + i * 0.5
     const c = CHORDS[i % 4]
     c.keys.slice(0, 3).forEach((m, k) => pluck(t, m + 12, 0.5, -0.3 + k * 0.3))
 })
-for (let n = 18; n < 20; n++) {
-    keys(at(n), chordOf(n - 18 + 2).keys, BAR, 0.6)
-    roundBass(at(n), chordOf(n - 18 + 2).root - 12, BAR - 0.2, 0.6)
-    pad(at(n), chordOf(n - 18 + 2).keys, BAR - 0.05, { gain: 0.6, bright: 900, attack: 0.3 })
+for (let n = B.regions; n < B.outro; n++) {
+    keys(at(n), chordOf(n - B.regions + 2).keys, BAR, 0.6)
+    roundBass(at(n), chordOf(n - B.regions + 2).root - 12, BAR - 0.2, 0.6)
+    pad(at(n), chordOf(n - B.regions + 2).keys, BAR - 0.05, { gain: 0.6, bright: 900, attack: 0.3 })
     for (let k = 0; k < 8; k++) shaker(at(n, k / 2), k % 2 ? 0.4 : 0.7)
 }
 
-// Outro, bars 20+: home to C, ringing out
-const outroLen = TOTAL - at(20) - 0.4
-keys(at(20), [48, 55, 60, 64, 67, 71], outroLen, 0.9)
-pad(at(20), [48, 55, 60, 64, 67, 74], outroLen, { gain: 0.8, bright: 1100, attack: 0.3 })
-roundBass(at(20), 36, outroLen, 0.7)
-softKick(at(20), 0.6)
-;[72, 76, 79, 84].forEach((m, i) => bell(at(20, 1) + i * 0.12, m, 0.4, -0.4 + i * 0.25))
+// Outro: home to C, ringing out
+const outroLen = TOTAL - at(B.outro) - 0.4
+keys(at(B.outro), [48, 55, 60, 64, 67, 71], outroLen, 0.9)
+pad(at(B.outro), [48, 55, 60, 64, 67, 74], outroLen, { gain: 0.8, bright: 1100, attack: 0.3 })
+roundBass(at(B.outro), 36, outroLen, 0.7)
+softKick(at(B.outro), 0.6)
+;[72, 76, 79, 84].forEach((m, i) => bell(at(B.outro, 1) + i * 0.12, m, 0.4, -0.4 + i * 0.25))
+
+CUES.outro.highlight.forEach((t, i) => tick(S.outro + t, 0.3, i * 0.3, 2600)) // the platforms
 
 // A soft whoosh across every cut, peaking as the wipe covers the frame
 for (const st of STARTS.slice(1)) whoosh(st + WIPE.delay, WIPE.duration + 0.05, { peak: CUT - WIPE.delay + 0.02, gain: 0.35, lo: 300, hi: 2600 })
@@ -360,7 +386,7 @@ for (let c = 0; c < 2; c++) {
 
 // Level: aim the groove at about -15 dBFS RMS, then soft-limit the peaks.
 let sum = 0, count = 0
-for (let i = Math.round(at(4) * SR); i < Math.round(at(16) * SR); i++) {
+for (let i = Math.round(at(B.departures) * SR); i < Math.round(at(B.regions - 2) * SR); i++) {
     sum += out[0][i] ** 2 + out[1][i] ** 2
     count += 2
 }
