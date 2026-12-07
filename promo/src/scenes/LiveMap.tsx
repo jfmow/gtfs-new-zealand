@@ -53,7 +53,7 @@ export function LiveMap(_: SceneProps) {
 
             {/* The vehicle's next stop, as its board row. In 9:16 it pops out over the phone's edge. */}
             <motion.div
-                data-audit={VERTICAL ? "overlay" : undefined}
+                data-audit="overlay"
                 style={{
                     position: "absolute",
                     // Zoomed: positions are in zoomed pixels.

@@ -42,7 +42,7 @@ export function LockScreen({ local }: SceneProps) {
                 </Phone>
             </motion.div>
             {/* The stop count, big, beside the phone */}
-            <Breakout local={local} show={D + 1.1} from={{ x: 25, y: 640 }} at={{ x: 260, y: 430 }} width={200}>
+            <Breakout local={local} show={D + 1.1} from={{ x: 25, y: 640 }} at={{ x: 245, y: 430 }} width={215}>
                 <StopsAway local={local} />
             </Breakout>
             </PhoneSpot>
@@ -160,7 +160,7 @@ function StopsAway({ local }: SceneProps) {
                 <AnimatePresence initial={false} mode="popLayout">
                     <motion.div
                         key={away}
-                        style={{ ...font.bold, fontSize: 38, lineHeight: "48px", letterSpacing: "-0.03em", whiteSpace: "nowrap", color: next ? C.warning : C.foreground }}
+                        style={{ ...font.bold, fontSize: 34, lineHeight: "48px", letterSpacing: "-0.03em", whiteSpace: "nowrap", color: next ? C.warning : C.foreground }}
                         initial={{ y: 48, filter: "blur(6px)" }}
                         animate={{ y: 0, filter: "blur(0px)" }}
                         exit={{ y: -48, filter: "blur(6px)" }}
