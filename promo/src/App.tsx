@@ -9,7 +9,7 @@ import {
 } from "motion/react"
 import { SCENES, STARTS, TOTAL, WIPE } from "./timeline"
 import { H, VERTICAL, W } from "./format"
-import { Background } from "./ui"
+import { Background, Grain } from "./ui"
 import { Intro } from "./scenes/Intro"
 import { Hook } from "./scenes/Hook"
 import { Departures } from "./scenes/Departures"
@@ -75,12 +75,16 @@ export function App({ loop }: { loop: boolean }) {
                         {(local) => <Scene local={local} />}
                     </SceneHost>
                 </AnimatePresence>
-                <AnimatePresence>{index > 0 && <Wipe key={index} />}</AnimatePresence>
+                <Grain />
             </div>
         </div>
     )
 }
 
+/**
+ * Each cut is a focus pull: the old scene falls back and blurs out as the new
+ * one comes forward out of a blur, crossing at CUT, on the downbeat.
+ */
 function SceneHost({
     index,
     seconds,
@@ -91,45 +95,15 @@ function SceneHost({
     children: (local: MotionValue<number>) => React.ReactNode
 }) {
     const local = useTransform(seconds, (s) => s - STARTS[index])
-    const cut = { delay: 0.42, duration: 0.04 }
+    const t = { delay: WIPE.delay, duration: WIPE.duration, ease: [0.65, 0, 0.35, 1] as const }
     return (
         <motion.div
             className="layer"
-            initial={{ opacity: index === 0 ? 1 : 0 }}
-            animate={{ opacity: 1, transition: cut }}
-            exit={{ opacity: 0, transition: cut }}
+            initial={index === 0 ? false : { opacity: 0, scale: 1.12, filter: "blur(28px)" }}
+            animate={{ opacity: 1, scale: 1, filter: "blur(0px)", transition: t }}
+            exit={{ opacity: 0, scale: 0.9, filter: "blur(24px)", transition: { ...t, delay: WIPE.delay - 0.05 } }}
         >
             {children(local)}
-        </motion.div>
-    )
-}
-
-/** A band in the app's green that sweeps across every cut. */
-function Wipe() {
-    return (
-        <motion.div
-            style={{
-                position: "absolute",
-                top: -200,
-                left: 0,
-                width: 4500,
-                height: H + 400,
-                display: "flex",
-                skewX: -14,
-                zIndex: 50,
-                pointerEvents: "none",
-            }}
-            // The band is skewed, so it travels far enough that its slanted edges clear the frame.
-            initial={{ x: VERTICAL ? -5100 : -4800 }}
-            animate={{ x: VERTICAL ? 1600 : 2300 }}
-            exit={{ opacity: 0, transition: { duration: 0 } }}
-            // It starts a beat late and moves fast, so it still covers the frame at the cut (0.45 s in).
-            transition={{ duration: WIPE.duration, delay: WIPE.delay, ease: [0.76, 0, 0.24, 1] }}
-        >
-            <div style={{ width: 70, background: "var(--muted-bg)" }} />
-            <div style={{ width: 30 }} />
-            <div style={{ flex: 1, background: "var(--primary)" }} />
-            <div style={{ width: 120, background: "var(--muted-bg)" }} />
         </motion.div>
     )
 }

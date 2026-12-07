@@ -2,7 +2,7 @@ import { AnimatePresence, motion } from "motion/react"
 import { Bus, MapPin } from "lucide-react"
 import type { SceneProps } from "../App"
 import { D } from "../timeline"
-import { copySpot, ease, rise, FadeUp, LiveDot, Phone, PhoneSpot, RevealLines, RISE, spring, StatusBar, useStep } from "../ui"
+import { Breakout, copySpot, ease, rise, FadeUp, LiveDot, Phone, PhoneSpot, RevealLines, RISE, spring, StatusBar, useStep } from "../ui"
 import { AppIcon, C, ROUTES, font, textOn } from "../app-ui"
 
 /** Stops to AUT City Campus as the 22N climbs Symonds Street, then "Next". */
@@ -41,6 +41,10 @@ export function LockScreen({ local }: SceneProps) {
                     <LockContent local={local} />
                 </Phone>
             </motion.div>
+            {/* The stop count, big, beside the phone */}
+            <Breakout local={local} show={D + 1.1} from={{ x: 25, y: 640 }} at={{ x: 260, y: 430 }} width={200}>
+                <StopsAway local={local} />
+            </Breakout>
             </PhoneSpot>
         </div>
     )
@@ -142,6 +146,34 @@ function LockContent({ local }: SceneProps) {
     )
 }
 
+function StopsAway({ local }: SceneProps) {
+    const step = useStep(local, STOP_TIMES)
+    const away = AWAY[Math.max(0, step)]
+    const next = away === 1
+    return (
+        <div style={{ padding: "14px 16px", display: "flex", flexDirection: "column", gap: 4 }}>
+            <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+                <Tile size={28} />
+                <span style={{ ...font.semibold, fontSize: 13, color: C.mutedForeground, lineHeight: 1.2, whiteSpace: "nowrap" }}>to AUT City Campus</span>
+            </div>
+            <div style={{ height: 48, overflow: "hidden" }}>
+                <AnimatePresence initial={false} mode="popLayout">
+                    <motion.div
+                        key={away}
+                        style={{ ...font.bold, fontSize: 38, lineHeight: "48px", letterSpacing: "-0.03em", whiteSpace: "nowrap", color: next ? C.warning : C.foreground }}
+                        initial={{ y: 48, filter: "blur(6px)" }}
+                        animate={{ y: 0, filter: "blur(0px)" }}
+                        exit={{ y: -48, filter: "blur(6px)" }}
+                        transition={{ duration: 0.45, ease }}
+                    >
+                        {next ? "Next stop" : `${away} stops`}
+                    </motion.div>
+                </AnimatePresence>
+            </div>
+        </div>
+    )
+}
+
 /** The big Lock Screen time. Each digit that changes rolls up, as iOS does. */
 function Clock({ time }: { time: string }) {
     return (
@@ -167,15 +199,15 @@ function Clock({ time }: { time: string }) {
 }
 
 /** `TripTile`: the route's colour with its vehicle and name. */
-function Tile() {
+function Tile({ size = 46 }: { size?: number }) {
     const bg = ROUTES["22N"]
     const fg = textOn(bg)
     return (
         <div
             style={{
-                width: 46,
-                height: 46,
-                borderRadius: 46 * 0.3,
+                width: size,
+                height: size,
+                borderRadius: size * 0.3,
                 background: bg,
                 color: fg,
                 display: "flex",
@@ -186,8 +218,8 @@ function Tile() {
                 flex: "none",
             }}
         >
-            <Bus size={13} strokeWidth={2.6} />
-            <span style={{ ...font.bold, fontSize: 13.8, lineHeight: 1 }}>22N</span>
+            <Bus size={size * 0.28} strokeWidth={2.6} />
+            <span style={{ ...font.bold, fontSize: size * 0.3, lineHeight: 1 }}>22N</span>
         </div>
     )
 }

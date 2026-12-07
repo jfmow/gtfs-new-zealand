@@ -31,5 +31,5 @@ export const BPM = 120
 export const BEAT = 60 / BPM
 export const CUT = 0.45
 
-/** The wipe across each cut: halfway (fully over the frame) at CUT. */
+/** The focus pull across each cut: the scenes cross halfway through it, at CUT. */
 export const WIPE = { delay: 0.15, duration: 0.6 }

@@ -59,22 +59,28 @@ body {
 
 .layer { position: absolute; inset: 0; }
 
+/* A frosted pill over the copy, as a product page labels a feature. */
 .eyebrow {
-    font-size: 26px;
-    font-weight: 700;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
+    font-size: 22px;
+    font-weight: 600;
+    letter-spacing: 0.02em;
     color: var(--primary);
-    display: flex;
+    display: inline-flex;
     align-items: center;
-    gap: 14px;
+    gap: 12px;
+    padding: 12px 22px 12px 18px;
+    border-radius: 99px;
+    background: rgba(255, 255, 255, 0.7);
+    border: 1px solid rgba(13, 26, 18, 0.08);
+    box-shadow: 0 1px 0 #fff inset, 0 10px 30px -12px rgba(13, 26, 18, 0.2);
+    backdrop-filter: blur(16px);
 }
 
 .headline {
     font-size: 136px;
     line-height: 1.02;
     font-weight: 700;
-    letter-spacing: -0.035em;
+    letter-spacing: -0.045em;
     white-space: nowrap;
 }
 
@@ -87,7 +93,7 @@ body {
 }
 
 /* 9:16: smaller display type, copy wraps to the column */
-.vertical .eyebrow { font-size: 30px; }
+.vertical .eyebrow { font-size: 28px; }
 .vertical .headline { font-size: 118px; }
 .vertical .sub { font-size: 40px; width: auto !important; max-width: 920px; text-wrap: balance; }
 

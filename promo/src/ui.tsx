@@ -1,5 +1,5 @@
-import { useState, type CSSProperties, type ReactNode } from "react"
-import { motion, useMotionValueEvent, useTransform, type MotionValue } from "motion/react"
+import { isValidElement, useState, type CSSProperties, type ReactNode } from "react"
+import { AnimatePresence, motion, useMotionValueEvent, useTransform, type MotionValue } from "motion/react"
 import { V_PHONE, V_TEXT, VERTICAL } from "./format"
 
 export const ease = [0.22, 1, 0.36, 1] as const
@@ -7,61 +7,83 @@ export const spring = { type: "spring", stiffness: 320, damping: 26 } as const
 /** A phone rising into its spot. */
 export const rise = { type: "spring", stiffness: 150, damping: 22 } as const
 
+/** Film grain: a tiny tile of noise, laid over the whole frame. */
+const GRAIN = `url("data:image/svg+xml,${encodeURIComponent(
+    '<svg xmlns="http://www.w3.org/2000/svg" width="220" height="220"><filter id="n"><feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="2" stitchTiles="stitch"/><feColorMatrix values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 0.55 0"/></filter><rect width="100%" height="100%" filter="url(#n)"/></svg>',
+)}")`
+
+/**
+ * Soft light in the app's colours drifting behind everything, a faint dot grid
+ * that fades out from the centre, and grain on top: no hard shapes.
+ */
 export function Background({ seconds }: { seconds: MotionValue<number> }) {
-    const drift = useTransform(seconds, (s) => -(s * 40) % 160)
+    const a = useTransform(seconds, (s) => `translate(${Math.sin(s * 0.21) * 220}px, ${Math.cos(s * 0.17) * 140}px)`)
+    const b = useTransform(seconds, (s) => `translate(${Math.cos(s * 0.15) * 260}px, ${Math.sin(s * 0.23) * 160}px)`)
+    const c = useTransform(seconds, (s) => `translate(${Math.sin(s * 0.12 + 2) * 300}px, ${Math.cos(s * 0.19 + 1) * 120}px)`)
+    const blob = (color: string, size: number): CSSProperties => ({
+        position: "absolute",
+        width: size,
+        height: size,
+        borderRadius: "50%",
+        background: `radial-gradient(circle, ${color}, transparent 68%)`,
+    })
     return (
         <div className="layer" style={{ overflow: "hidden" }}>
-            <motion.div
+            <motion.div style={{ ...blob("rgba(23,58,42,0.10)", 1300), left: -350, top: -450, transform: a }} />
+            <motion.div style={{ ...blob("rgba(37,99,235,0.09)", 1300), right: -400, bottom: -550, transform: b }} />
+            <motion.div style={{ ...blob("rgba(22,163,74,0.07)", 900), left: "35%", top: "30%", transform: c }} />
+            <div
+                className="layer"
                 style={{
-                    position: "absolute",
-                    width: 1100,
-                    height: 1100,
-                    borderRadius: "50%",
-                    background: "radial-gradient(circle, rgba(23,58,42,0.07), transparent 65%)",
-                    left: -200,
-                    top: -300,
-                }}
-                animate={{ x: [0, 260, 0], y: [0, 160, 0] }}
-                transition={{ duration: 18, repeat: Infinity, ease: "easeInOut" }}
-            />
-            <motion.div
-                style={{
-                    position: "absolute",
-                    width: 1200,
-                    height: 1200,
-                    borderRadius: "50%",
-                    background: "radial-gradient(circle, rgba(37,99,235,0.06), transparent 65%)",
-                    right: -300,
-                    bottom: -500,
-                }}
-                animate={{ x: [0, -220, 0], y: [0, -120, 0] }}
-                transition={{ duration: 22, repeat: Infinity, ease: "easeInOut" }}
-            />
-            {/* Sleepers drifting by, like track seen from above */}
-            <motion.div
-                style={{
-                    position: "absolute",
-                    left: -200,
-                    right: -200,
-                    bottom: 60,
-                    height: 70,
-                    x: drift,
-                    opacity: 0.07,
-                    backgroundImage:
-                        "repeating-linear-gradient(90deg, var(--fg) 0 18px, transparent 18px 80px)",
-                    borderTop: "4px solid var(--fg)",
-                    borderBottom: "4px solid var(--fg)",
+                    backgroundImage: "radial-gradient(rgba(13,26,18,0.13) 1.2px, transparent 1.4px)",
+                    backgroundSize: "28px 28px",
+                    maskImage: "radial-gradient(ellipse 55% 55% at 50% 50%, #000 0%, transparent 100%)",
+                    WebkitMaskImage: "radial-gradient(ellipse 55% 55% at 50% 50%, #000 0%, transparent 100%)",
+                    opacity: 0.5,
                 }}
             />
         </div>
     )
 }
 
-/** Lines of text that rise out of a mask, one after another. */
+/** Grain over the finished frame, above the scenes. */
+export function Grain() {
+    return <div className="layer" style={{ backgroundImage: GRAIN, opacity: 0.06, mixBlendMode: "multiply", pointerEvents: "none", zIndex: 60 }} />
+}
+
+/** A card that floats out of the phone: a piece of the UI, larger, in front. */
+export function GlassCard({ children, style }: { children: ReactNode; style?: CSSProperties }) {
+    return (
+        <div
+            style={{
+                borderRadius: 24,
+                // Near-opaque: backdrop blur doesn't render inside the phone's 3D tilt.
+                background: "rgba(255,255,255,0.96)",
+                border: "1px solid rgba(13,26,18,0.06)",
+                boxShadow: "0 1px 0 rgba(255,255,255,0.9) inset, 0 40px 80px -20px rgba(13,26,18,0.28), 0 12px 24px -12px rgba(13,26,18,0.18)",
+                fontFamily: "var(--font)",
+                fontFeatureSettings: '"ss01", "cv11", "tnum"',
+                ...style,
+            }}
+        >
+            {children}
+        </div>
+    )
+}
+
+/** A line's words, keeping an accent span's class on each of its words. */
+function words(line: ReactNode): { text: string; className?: string }[] {
+    if (typeof line === "string") return line.split(" ").map((text) => ({ text }))
+    if (isValidElement<{ className?: string; children?: ReactNode }>(line) && typeof line.props.children === "string")
+        return line.props.children.split(" ").map((text) => ({ text, className: line.props.className }))
+    return [{ text: String(line) }]
+}
+
+/** Lines of text whose words come into focus one after another: rising, unblurring. */
 export function RevealLines({
     lines,
     delay = 0,
-    stagger = 0.09,
+    stagger = 0.07,
     className,
     style,
 }: {
@@ -71,18 +93,26 @@ export function RevealLines({
     className?: string
     style?: CSSProperties
 }) {
+    let n = 0
     return (
         <div className={className} style={style}>
             {lines.map((line, i) => (
-                <span className="mask" key={i}>
-                    <motion.span
-                        style={{ display: "block" }}
-                        initial={{ y: "110%" }}
-                        animate={{ y: "0%" }}
-                        transition={{ duration: 0.65, ease, delay: delay + i * stagger }}
-                    >
-                        {line}
-                    </motion.span>
+                <span key={i} style={{ display: "block" }}>
+                    {words(line).map((w, j) => {
+                        const k = n++
+                        return (
+                            <motion.span
+                                key={j}
+                                className={w.className}
+                                style={{ display: "inline-block", marginRight: "0.24em" }}
+                                initial={{ opacity: 0, y: "0.3em", filter: "blur(14px)" }}
+                                animate={{ opacity: 1, y: "0em", filter: "blur(0px)" }}
+                                transition={{ duration: 0.7, ease, delay: delay + k * stagger }}
+                            >
+                                {w.text}
+                            </motion.span>
+                        )
+                    })}
                 </span>
             ))}
         </div>
@@ -106,8 +136,8 @@ export function FadeUp({
         <motion.div
             className={className}
             style={style}
-            initial={{ opacity: 0, y }}
-            animate={{ opacity: 1, y: 0 }}
+            initial={{ opacity: 0, y, filter: "blur(8px)" }}
+            animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
             transition={{ duration: 0.6, ease, delay }}
         >
             {children}
@@ -169,7 +199,7 @@ export function Phone({
     return (
         <div data-audit="phone" style={{ position: "relative", width: 420, height: 880, ...style }}>
             {/* The body's shadow, under the frame's rounded outline */}
-            <div style={{ position: "absolute", inset: -7, borderRadius: 78, boxShadow: "0 60px 120px -30px rgba(13,26,18,0.35)" }} />
+            <div style={{ position: "absolute", inset: -7, borderRadius: 78, boxShadow: "0 80px 120px -40px rgba(13,26,18,0.4), 0 30px 60px -30px rgba(13,26,18,0.3)" }} />
             <div
                 style={{
                     position: "absolute",
@@ -267,9 +297,72 @@ export function WalkIcon({ size = 22, color = "#fff" }: { size?: number; color?:
  * Positions a scene's phone: at `at` in 16:9, centred under the copy (and a
  * little larger) in 9:16. Entrance animations go on a motion.div inside.
  */
-export function PhoneSpot({ at, children }: { at: { left: number; top: number }; children: ReactNode }) {
+export function PhoneSpot({ at, children, tilt = -6 }: { at: { left: number; top: number }; children: ReactNode; tilt?: number }) {
+    tilt = VERTICAL ? tilt / 2 : tilt
     const v = VERTICAL ? V_PHONE : { ...at, scale: 1 }
-    return <div style={{ position: "absolute", left: v.left, top: v.top, transform: `scale(${v.scale})` }}>{children}</div>
+    return (
+        <div style={{ position: "absolute", left: v.left, top: v.top, transform: `scale(${v.scale})`, perspective: 2400 }}>
+            {/* A slow push in, and the phone turning gently toward the copy */}
+            <motion.div
+                style={{ transformStyle: "preserve-3d" }}
+                initial={{ scale: 0.97, rotateY: tilt, rotateX: 4 }}
+                animate={{ scale: 1.03, rotateY: tilt * 0.35, rotateX: 1 }}
+                transition={{ duration: 6, ease: [0.4, 0, 0.2, 1] }}
+            >
+                {children}
+            </motion.div>
+        </div>
+    )
+}
+
+/**
+ * A piece of the UI lifting out of the phone: it rises from inside the screen
+ * (`from`, phone pixels), grows and comes into focus at `at`, from `show` to
+ * `hide` seconds into the scene. Place it inside a PhoneSpot, after the phone.
+ */
+export function Breakout({
+    local,
+    show,
+    hide = Infinity,
+    from,
+    at,
+    width,
+    zoom = 1.35,
+    children,
+}: {
+    local: MotionValue<number>
+    show: number
+    hide?: number
+    from: { x: number; y: number }
+    at: { x: number; y: number }
+    /** Width of the content at the phone's own scale; the card is `zoom` times larger. */
+    width: number
+    zoom?: number
+    children: ReactNode
+}) {
+    const shown = useAfter(local, show)
+    const hidden = useAfter(local, hide)
+    const on = shown && !hidden
+    return (
+        <AnimatePresence>
+            {on && (
+                <motion.div
+                    data-audit="overlay"
+                    style={{ position: "absolute", left: 0, top: 0, width: width * zoom, zIndex: 20 }}
+                    initial={{ x: from.x, y: from.y, scale: 0.72, opacity: 0, filter: "blur(10px)" }}
+                    animate={{ x: at.x, y: at.y, scale: 1, opacity: 1, filter: "blur(0px)" }}
+                    exit={{ x: from.x, y: from.y, scale: 0.72, opacity: 0, filter: "blur(10px)", transition: { duration: 0.4, ease: [0.4, 0, 0.2, 1] } }}
+                    transition={{ type: "spring", stiffness: 170, damping: 22 }}
+                >
+                    <motion.div animate={{ y: [0, -8, 0] }} transition={{ duration: 3.2, repeat: Infinity, ease: "easeInOut" }}>
+                        <GlassCard>
+                            <div style={{ zoom }}>{children}</div>
+                        </GlassCard>
+                    </motion.div>
+                </motion.div>
+            )}
+        </AnimatePresence>
+    )
 }
 
 /** The copy block beside (16:9) or above (9:16) a phone. */

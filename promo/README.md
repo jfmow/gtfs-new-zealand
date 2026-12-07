@@ -15,15 +15,25 @@ npm run audit:vertical   # the same check on the 9:16 cut
 
 The audit steps through the video 15 times a second and measures each piece of
 text by its actual letter shapes. `--min 0.25` hides problems shorter than a
-quarter-second, which are the deliberate reveals (text rising out of a mask, a
+quarter-second, which are the deliberate reveals (text coming into focus, a
 number flipping). Vehicles driving off the edge of the map are expected too.
 
 ## Type and colour
 
 The video's own type is Figtree (`@fontsource/figtree`, SIL Open Font License). The
 phone screens keep the app's Geist so they look like the app. Colours are the app's
-light palette only: its dark green for the wipe, the train and labels, its "live" blue
-for emphasis, and its greys.
+light palette only: its dark green for the train, labels and soft background light, its
+"live" blue for emphasis, and its greys.
+
+## Style
+
+Modern product-film motion: words come into focus one by one (rising, unblurring);
+every cut is a focus pull, the old scene falling back into a blur as the new one comes
+forward out of one, crossing on the downbeat; phones turn gently toward the copy as the
+camera pushes in slowly; and pieces of the UI (a station board, the trip summary, the
+next step, the stop count) lift out of the phone as larger floating cards
+(`Breakout` in `src/ui.tsx`). Labels sit in frosted pills; drifting light, a faint
+dot grid and film grain sit behind and over everything.
 
 `npm run render -- --fps 60` renders at 60 fps. `node render.mjs --frames 0,120,400`
 writes stills instead, which is quicker for checking a change.
@@ -36,7 +46,7 @@ writes stills instead, which is quicker for checking a change.
   stage to 1080×1920; scenes read `VERTICAL` and stack the copy above a larger phone,
   keeping the copy in the top of the frame that social apps leave clear. Timing is
   shared, so both cuts use the same soundtrack.
-- `src/App.tsx`: the stage, the scene switcher and the train-coloured wipe between scenes.
+- `src/App.tsx`: the stage, the scene switcher and the focus-pull transition between scenes.
 - `src/scenes/`: one file per scene (intro, hook, departures, live map, planner,
   Lock Screen, regions, outro).
 - `src/ui.tsx`: the phone mockup (the iPhone 16 frame, `public/iphone-16.png`, over a
@@ -63,7 +73,7 @@ the machine's speed.
 `audio/synth.mjs` synthesises the whole soundtrack in plain Node: no samples, so there's
 nothing to license. It's a calm, half-time groove at 120 BPM: soft electric-piano chords
 over a C–Am–F–G loop, a round bass, shaker and a light kick, resolving to C on the
-logo. Sound effects follow the picture, kept gentle: a soft whoosh on every wipe, the
+logo. Sound effects follow the picture, kept gentle: a soft whoosh on every cut, the
 train going past, typing, the taps, the journey screens sliding in and the
 notification chimes. It reads scene starts from `src/timeline.ts`, so retiming a scene
 moves its sounds too. The mix is normalised to about −16 LUFS.

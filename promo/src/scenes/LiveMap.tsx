@@ -38,7 +38,7 @@ const DRAWN = ["S-C:1", "O-W:1", "E-W:1", "TMK:1", "OUT:0", "CTY:0", "DEV:1", "M
 export function LiveMap(_: SceneProps) {
     return (
         <div className="layer">
-            <PhoneSpot at={{ left: 140, top: 100 }}>
+            <PhoneSpot at={{ left: 140, top: 100 }} tilt={VERTICAL ? 0 : 6}>
             <motion.div
                 initial={{ scale: 0.7, opacity: 0, rotate: -6 }}
                 animate={{ scale: 1, opacity: 1, rotate: 0 }}
@@ -56,22 +56,25 @@ export function LiveMap(_: SceneProps) {
                 data-audit={VERTICAL ? "overlay" : undefined}
                 style={{
                     position: "absolute",
-                    left: VERTICAL ? 600 : 610,
-                    top: VERTICAL ? 1260 : 330,
+                    // Zoomed: positions are in zoomed pixels.
+                    left: (VERTICAL ? 470 : 520) / 1.3,
+                    top: (VERTICAL ? 1260 : 330) / 1.3,
                     width: 430,
                     zIndex: 10,
-                    borderRadius: 16,
-                    background: C.card,
-                    border: `1px solid ${C.border}`,
-                    boxShadow: "0 30px 60px rgba(13,26,18,0.18)",
+                    borderRadius: 24,
+                    background: "rgba(255,255,255,0.96)",
+                    border: "1px solid rgba(13,26,18,0.06)",
+                    zoom: 1.3,
+                    boxShadow: "0 1px 0 rgba(255,255,255,0.9) inset, 0 40px 80px -20px rgba(13,26,18,0.28), 0 12px 24px -12px rgba(13,26,18,0.18)",
                     overflow: "hidden",
+                    fontFamily: "var(--font)",
                 }}
-                initial={{ opacity: 0, scale: 0.6, x: -80 }}
-                animate={{ opacity: 1, scale: 1, x: 0 }}
+                initial={{ opacity: 0, scale: 0.7, x: -120, filter: "blur(10px)" }}
+                animate={{ opacity: 1, scale: 1, x: 0, filter: "blur(0px)" }}
                 transition={{ ...spring, delay: D + 2.1 }}
             >
                 <div style={{ ...T.cardTitle, color: C.foreground, padding: "12px 14px 8px" }}>Panmure</div>
-                <div style={{ display: "flex", alignItems: "center", gap: 12, padding: "10px 14px 12px", borderTop: `1px solid ${C.border}` }}>
+                <div style={{ display: "flex", alignItems: "center", gap: 12, padding: "10px 14px 12px", borderTop: "1px solid rgba(13,26,18,0.08)" }}>
                     <div style={{ minWidth: 44 }}>
                         <RouteBadge name="E-W" />
                     </div>

@@ -8,22 +8,19 @@ const WORD = "Transit".split("")
 export function Intro(_: SceneProps) {
     return (
         <div className="layer" style={{ display: "grid", placeItems: "center" }}>
-            {/* Rings that ripple out as the icon lands */}
-            {[0, 1, 2].map((i) => (
-                <motion.div
-                    key={i}
-                    style={{
-                        position: "absolute",
-                        width: 260,
-                        height: 260,
-                        borderRadius: "50%",
-                        border: "3px solid var(--primary)",
-                    }}
-                    initial={{ scale: 0.6, opacity: 0 }}
-                    animate={{ scale: [0.6, 3.4], opacity: [0, 0.7, 0] }}
-                    transition={{ duration: 1.8, delay: 0.35 + i * 0.22, ease: "easeOut", opacity: { duration: 1.8, delay: 0.35 + i * 0.22, times: [0, 0.08, 1] } }}
-                />
-            ))}
+            {/* A soft bloom of the app's green behind the icon */}
+            <motion.div
+                style={{
+                    position: "absolute",
+                    width: 1100,
+                    height: 1100,
+                    borderRadius: "50%",
+                    background: "radial-gradient(circle, rgba(23,58,42,0.16), rgba(37,99,235,0.05) 45%, transparent 68%)",
+                }}
+                initial={{ scale: 0.4, opacity: 0 }}
+                animate={{ scale: 1.1, opacity: 1 }}
+                transition={{ duration: 2.4, ease, delay: 0.2 }}
+            />
 
             <motion.div
                 // 16:9 puts the wordmark beside the icon, 9:16 below it.
@@ -37,9 +34,9 @@ export function Intro(_: SceneProps) {
                     width={260}
                     height={260}
                     style={{ display: "block", borderRadius: 260 * 0.2237, boxShadow: "0 30px 80px rgba(13,26,18,0.18)" }}
-                    initial={{ scale: 0, rotate: -40 }}
-                    animate={{ scale: 1, rotate: 0 }}
-                    transition={{ ...spring, stiffness: 180, damping: 14, delay: 0.2 }}
+                    initial={{ scale: 0.5, opacity: 0, filter: "blur(24px)" }}
+                    animate={{ scale: 1, opacity: 1, filter: "blur(0px)" }}
+                    transition={{ ...spring, stiffness: 140, damping: 20, delay: 0.2, opacity: { duration: 0.5, delay: 0.2 }, filter: { duration: 0.7, delay: 0.2 } }}
                 />
                 <motion.div
                     style={{ overflow: "hidden", display: "flex", alignItems: "center" }}
@@ -54,13 +51,13 @@ export function Intro(_: SceneProps) {
                                 style={{
                                     fontSize: VERTICAL ? 170 : 210,
                                     fontWeight: 700,
-                                    letterSpacing: "-0.04em",
+                                    letterSpacing: "-0.05em",
                                     lineHeight: 1.15,
                                     display: "inline-block",
                                 }}
-                                initial={{ y: 120, opacity: 0 }}
-                                animate={{ y: 0, opacity: 1 }}
-                                transition={{ ...spring, delay: 1.45 + i * 0.05 }}
+                                initial={{ y: 50, opacity: 0, filter: "blur(16px)" }}
+                                animate={{ y: 0, opacity: 1, filter: "blur(0px)" }}
+                                transition={{ duration: 0.7, ease, delay: 1.4 + i * 0.05 }}
                             >
                                 {c}
                             </motion.span>

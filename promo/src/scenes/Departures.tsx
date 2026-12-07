@@ -2,7 +2,7 @@ import { AnimatePresence, motion } from "motion/react"
 import { ArrowRight, ChevronRight, Rss, Search, Settings, Star } from "lucide-react"
 import type { SceneProps } from "../App"
 import { D } from "../timeline"
-import { copySpot, ease, rise, FadeUp, LiveDot, Phone, PhoneSpot, RevealLines, RISE, spring, StatusBar, useStep } from "../ui"
+import { Breakout, copySpot, ease, rise, FadeUp, LiveDot, Phone, PhoneSpot, RevealLines, RISE, StatusBar, useStep } from "../ui"
 import { C, GlassButton, RouteBadge, T, TabBar, font, type RouteName } from "../app-ui"
 
 // The Home tab ("Boards"): greeting, the Go bar, then "Your stops" - one
@@ -44,6 +44,7 @@ const BOARDS: Board[] = [
 export const BEATS = [D + 2.0, D + 3.0, D + 3.8]
 
 export function Departures({ local }: SceneProps) {
+    const step = useStep(local, BEATS) + 1
     return (
         <div className="layer">
             <div style={copySpot({ left: 170, top: 300, width: 900 })}>
@@ -68,13 +69,17 @@ export function Departures({ local }: SceneProps) {
                 animate={{ y: 0, rotate: 0 }}
                 transition={{ ...rise, delay: D + 0.15 }}
             >
-                <motion.div initial={{ rotateY: -22 }} animate={{ rotateY: -8 }} transition={{ duration: 5.5, ease: "easeOut", delay: D }}>
-                    <Phone>
-                        <StatusBar />
-                        <Home local={local} />
-                    </Phone>
-                </motion.div>
+                <Phone>
+                    <StatusBar />
+                    <Home local={local} />
+                </Phone>
             </motion.div>
+            {/* The station's board lifts out of the screen, its countdowns still ticking */}
+            <Breakout local={local} show={D + 1.5} from={{ x: 29, y: 290 }} at={{ x: -95, y: 330 }} width={300}>
+                <div style={{ padding: 2 }}>
+                    <MiniBoard board={BOARDS[0]} step={step} bare />
+                </div>
+            </Breakout>
             </PhoneSpot>
         </div>
     )
@@ -151,9 +156,9 @@ function Home({ local }: SceneProps) {
 }
 
 /** `MiniBoard`: star tile, stop name, chevron; then compact `DepartureRow`s. */
-function MiniBoard({ board, step }: { board: Board; step: number }) {
+function MiniBoard({ board, step, bare }: { board: Board; step: number; bare?: boolean }) {
     return (
-        <div style={{ borderRadius: 16, border: `1px solid ${C.border}`, background: C.card, overflow: "hidden", paddingBottom: 3, boxShadow: "0 1px 1.5px rgba(0,0,0,0.05)" }}>
+        <div style={bare ? { paddingBottom: 3 } : { borderRadius: 16, border: `1px solid ${C.border}`, background: C.card, overflow: "hidden", paddingBottom: 3, boxShadow: "0 1px 1.5px rgba(0,0,0,0.05)" }}>
             <div style={{ display: "flex", alignItems: "center", gap: 10, padding: "12px 14px 8px" }}>
                 <div style={{ width: 24, height: 24, borderRadius: 7, background: board.star + "2E", display: "grid", placeItems: "center", flex: "none" }}>
                     <Star size={10} color={board.star} fill={board.star} />

@@ -2,9 +2,9 @@ import { AnimatePresence, motion, useTransform } from "motion/react"
 import { AlarmClock, ArrowRight, ArrowUpDown, Bookmark, ChevronDown, Clock, Search, Settings, SlidersHorizontal } from "lucide-react"
 import type { SceneProps } from "../App"
 import { D } from "../timeline"
-import { copySpot, ease, rise, FadeUp, Phone, PhoneSpot, RevealLines, RISE, spring, StatusBar, useAfter } from "../ui"
-import { Badge, C, GlassButton, LegBar, T, TabBar, type Leg } from "../app-ui"
-import { JourneyDetail, Tracker } from "./journey-screens"
+import { Breakout, copySpot, ease, rise, FadeUp, Phone, PhoneSpot, RevealLines, RISE, StatusBar, useAfter } from "../ui"
+import { Badge, C, GlassButton, LegBar, RouteBadge, T, TabBar, type Leg } from "../app-ui"
+import { JourneyDetail, LEGS, Tracker } from "./journey-screens"
 
 type Plan = { total: string; leaveIn: string; leave: string; arrive: string; transfers: number; legs: Leg[] }
 
@@ -66,6 +66,21 @@ export function Planner({ local }: SceneProps) {
                     <PlannerScreen local={local} />
                 </Phone>
             </motion.div>
+            {/* The trip's summary lifts out while the Journey screen is up, then tucks back before the tap */}
+            <Breakout local={local} show={DETAIL_AT + 0.45} hide={START_AT - 0.3} from={{ x: 29, y: 290 }} at={{ x: -140, y: 330 }} width={290}>
+                <div style={{ padding: 16, display: "flex", flexDirection: "column", gap: 12 }}>
+                    <div style={{ display: "flex", alignItems: "baseline", justifyContent: "space-between" }}>
+                        <span style={{ ...T.number, fontSize: 24, color: C.foreground }}>16 min</span>
+                        <span style={{ ...T.metaMedium, color: C.live }}>Leave in 2 min</span>
+                    </div>
+                    <LegBar legs={LEGS} />
+                    <span style={{ ...T.meta, color: C.mutedForeground }}>8:44am → 9:00am · Kingsland to AUT</span>
+                </div>
+            </Breakout>
+            {/* Then, tracking: the next step, counting down */}
+            <Breakout local={local} show={TRACK_AT + 0.7} from={{ x: 29, y: 560 }} at={{ x: -150, y: 380 }} width={300}>
+                <NextStep local={local} />
+            </Breakout>
             </PhoneSpot>
         </div>
     )
@@ -159,6 +174,35 @@ function PlannerScreen({ local }: SceneProps) {
                     </motion.div>
                 )}
             </AnimatePresence>
+        </div>
+    )
+}
+
+/** The tracker's next step, larger: board the 22N, and how long until it's here. */
+function NextStep({ local }: SceneProps) {
+    const later = useAfter(local, TRACK_AT + 1.9)
+    const mins = later ? "2 min" : "3 min"
+    return (
+        <div style={{ padding: 16, display: "flex", alignItems: "center", gap: 12 }}>
+            <RouteBadge name="22N" size={13} />
+            <div style={{ flex: 1, minWidth: 0 }}>
+                <div style={{ ...T.cardTitle, color: C.foreground, whiteSpace: "nowrap" }}>Board the 22N</div>
+                <div style={{ ...T.meta, color: C.mutedForeground, whiteSpace: "nowrap" }}>at Kingsland Shops</div>
+            </div>
+            <div style={{ height: 32, overflow: "hidden" }}>
+                <AnimatePresence initial={false} mode="popLayout">
+                    <motion.div
+                        key={mins}
+                        style={{ ...T.minutes, fontSize: 24, lineHeight: "32px", color: C.live, whiteSpace: "nowrap" }}
+                        initial={{ y: 32 }}
+                        animate={{ y: 0 }}
+                        exit={{ y: -32 }}
+                        transition={{ duration: 0.4, ease }}
+                    >
+                        {mins}
+                    </motion.div>
+                </AnimatePresence>
+            </div>
         </div>
     )
 }

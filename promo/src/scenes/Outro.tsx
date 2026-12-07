@@ -26,16 +26,16 @@ export function Outro(_: SceneProps) {
                     width={200}
                     height={200}
                     style={{ borderRadius: 200 * 0.2237, boxShadow: "0 30px 80px rgba(13,26,18,0.2)" }}
-                    initial={{ scale: 0, rotate: 30, y: 40 }}
-                    animate={{ scale: 1, rotate: 0, y: 0 }}
-                    transition={{ ...spring, stiffness: 200, damping: 13, delay: D + 0.1 }}
+                    initial={{ scale: 0.6, y: 40, opacity: 0, filter: "blur(20px)" }}
+                    animate={{ scale: 1, y: 0, opacity: 1, filter: "blur(0px)" }}
+                    transition={{ ...spring, stiffness: 160, damping: 20, delay: D + 0.1, opacity: { duration: 0.5, delay: D + 0.1 }, filter: { duration: 0.6, delay: D + 0.1 } }}
                 />
                 <span className="mask" style={{ marginTop: 28 }}>
                     <motion.div
-                        style={{ fontSize: 180, fontWeight: 700, letterSpacing: "-0.04em", lineHeight: 1.1 }}
-                        initial={{ y: "110%" }}
-                        animate={{ y: "0%" }}
-                        transition={{ duration: 0.9, ease, delay: D + 0.45 }}
+                        style={{ fontSize: 180, fontWeight: 700, letterSpacing: "-0.05em", lineHeight: 1.1 }}
+                        initial={{ y: "30%", opacity: 0, filter: "blur(20px)" }}
+                        animate={{ y: "0%", opacity: 1, filter: "blur(0px)" }}
+                        transition={{ duration: 0.75, ease, delay: D + 0.4 }}
                     >
                         Transit
                     </motion.div>
@@ -43,9 +43,9 @@ export function Outro(_: SceneProps) {
                 <span className="mask" style={{ marginTop: 18 }}>
                     <motion.div
                         style={{ fontSize: 56, fontWeight: 600, letterSpacing: "-0.02em", lineHeight: 1.2 }}
-                        initial={{ y: "110%" }}
-                        animate={{ y: "0%" }}
-                        transition={{ duration: 0.9, ease, delay: D + 0.65 }}
+                        initial={{ y: "30%", opacity: 0, filter: "blur(14px)" }}
+                        animate={{ y: "0%", opacity: 1, filter: "blur(0px)" }}
+                        transition={{ duration: 0.7, ease, delay: D + 0.6 }}
                     >
                         Get there <span className="accent">on time.</span>
                     </motion.div>
@@ -57,15 +57,17 @@ export function Outro(_: SceneProps) {
                             style={{
                                 padding: "14px 30px",
                                 borderRadius: 99,
-                                border: "2px solid rgba(13,26,18,0.2)",
+                                border: i === 0 ? "1px solid var(--fg)" : "1px solid rgba(255,255,255,0.9)",
                                 fontSize: 28,
                                 fontWeight: 600,
                                 letterSpacing: "-0.01em",
-                                background: i === 0 ? "var(--fg)" : "transparent",
+                                background: i === 0 ? "var(--fg)" : "rgba(255,255,255,0.7)",
+                                backdropFilter: "blur(16px)",
+                                boxShadow: "0 1px 0 #fff inset, 0 16px 34px -14px rgba(13,26,18,0.3)",
                                 color: i === 0 ? "var(--bg)" : "var(--fg)",
                             }}
-                            initial={{ opacity: 0, y: 30, scale: 0.8 }}
-                            animate={{ opacity: 1, y: 0, scale: 1 }}
+                            initial={{ opacity: 0, y: 30, filter: "blur(10px)" }}
+                            animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
                             transition={{ ...spring, delay: D + 1.1 + i * 0.1 }}
                         >
                             {p}

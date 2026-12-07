@@ -35,7 +35,7 @@ export function Regions({ local }: SceneProps) {
                 Wherever you ride
             </FadeUp>
 
-            <div style={{ position: "relative", height: LINE, width: VERTICAL ? 1000 : 1800, overflow: "hidden" }}>
+            <div style={{ position: "relative", height: LINE, width: VERTICAL ? 1000 : 1800 }}>
                 <AnimatePresence initial={false}>
                     {step >= 0 && (
                         <motion.div
@@ -47,14 +47,14 @@ export function Regions({ local }: SceneProps) {
                                 placeItems: "center",
                                 fontSize: SIZE,
                                 fontWeight: 700,
-                                letterSpacing: "-0.04em",
+                                letterSpacing: "-0.05em",
                                 lineHeight: 1.25,
                                 color: current.color,
                             }}
-                            initial={{ y: LINE }}
-                            animate={{ y: 0 }}
-                            exit={{ y: -LINE }}
-                            transition={{ duration: 0.38, ease: [0.7, 0, 0.2, 1] }}
+                            initial={{ y: LINE * 0.45, opacity: 0, filter: "blur(18px)" }}
+                            animate={{ y: 0, opacity: 1, filter: "blur(0px)" }}
+                            exit={{ y: -LINE * 0.3, opacity: 0, filter: "blur(18px)", transition: { duration: 0.2, ease: [0.5, 0, 1, 1] } }}
+                            transition={{ duration: 0.38, ease: [0.2, 0, 0.2, 1], delay: 0.06 }}
                         >
                             {current.name}
                         </motion.div>
